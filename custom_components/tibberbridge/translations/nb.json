@@ -1,0 +1,132 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Koble til Tibber Bridge",
+        "description": "Bridgens webserver må være slått på: i bridgens tilgangspunktmodus, under Params, sett `webserver_force_enable` og lagre parameterne i flash. Passordet er det som står trykt på bridgen.",
+        "data": {
+          "host": "Vert eller IP-adresse",
+          "username": "Brukernavn",
+          "password": "Passord"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Bridgen avviste påloggingsinformasjonen",
+        "description": "Skriv inn webserverens påloggingsinformasjon for {host} på nytt.",
+        "data": {
+          "username": "Brukernavn",
+          "password": "Passord"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Bridgen svarte ikke. Er webserveren slått på, og er adressen riktig?",
+      "invalid_auth": "Bridgen avviste brukernavnet eller passordet.",
+      "unknown": "Bridgen svarte med noe uventet. Se loggen."
+    },
+    "abort": {
+      "already_configured": "Denne bridgen er allerede satt opp.",
+      "reauth_successful": "Påloggingsinformasjonen ble godtatt."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Alternativer for Tibber Bridge",
+        "sections": {
+          "bridge": {
+            "name": "Bridge",
+            "description": "Spørringen og bridgens Wi-Fi.",
+            "data": {
+              "scan_interval": "Spørreintervall",
+              "wifi_weak": "Wi-Fi svakt under",
+              "wifi_critical": "Wi-Fi kritisk under"
+            },
+            "data_description": {
+              "scan_interval": "Hvor ofte bridgen spørres. Pulsen rapporterer batteri og temperatur høyst hvert femte minutt, ofte sjeldnere; forbindelsen og bridgens status er direkte.",
+              "wifi_weak": "Under denne viser Status-sensoren Wi-Fi svakt, og kortet viser bridgens Wi-Fi i advarselsfargen. Samme innstilling som tallentiteten på bridgen.",
+              "wifi_critical": "Under denne viser Status-sensoren Wi-Fi kritisk, og kortet viser bridgens Wi-Fi i problemfargen. Samme innstilling som tallentiteten på bridgen."
+            }
+          },
+          "pulse": {
+            "name": "Pulse",
+            "description": "Hver Pulse som er paret med bridgen: når den regnes som frakoblet, batteriet og radioforbindelsen.",
+            "data": {
+              "offline_after": "Regnes som frakoblet etter",
+              "battery_warn": "Batteri lavt under",
+              "battery_critical": "Batteri kritisk under",
+              "radio_weak": "Radiosignal svakt under",
+              "radio_critical": "Radiosignal kritisk under"
+            },
+            "data_description": {
+              "offline_after": "En Pulse som ikke har levert en pakke på så lang tid, vises som frakoblet. Samme innstilling som tallentiteten på hver Pulse.",
+              "battery_warn": "Status-sensoren viser Batteri lavt så lenge en Pulse på batterier er under denne. Samme innstilling som tallentiteten på hver Pulse.",
+              "battery_critical": "Status-sensoren viser Batteri kritisk så lenge en Pulse på batterier er under denne. Samme innstilling som tallentiteten på hver Pulse.",
+              "radio_weak": "Under denne viser Status-sensoren Radiosignal svakt, og kortet viser en Pulses radioforbindelse i advarselsfargen. 868 MHz-forbindelsen rekker mye lenger enn Wi-Fi ved samme tall. Samme innstilling som tallentiteten på hver Pulse.",
+              "radio_critical": "Under denne viser Status-sensoren Radiosignal kritisk, og kortet viser en Pulses radioforbindelse i problemfargen. Samme innstilling som tallentiteten på hver Pulse."
+            }
+          }
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "online": { "name": "Online" },
+      "cloud": { "name": "Skytilkobling" },
+      "firmware": { "name": "Fastvare" },
+      "connected": { "name": "Tilkoblet" },
+      "usb_power": { "name": "USB-strøm" }
+    },
+    "date": {
+      "battery_changed": { "name": "Batteri byttet" }
+    },
+    "number": {
+      "battery_warn": { "name": "Batteri lavt under" },
+      "battery_critical": { "name": "Batteri kritisk under" },
+      "offline_after": { "name": "Frakoblet etter" },
+      "wifi_weak": { "name": "Wi-Fi svakt under" },
+      "wifi_critical": { "name": "Wi-Fi kritisk under" },
+      "radio_weak": { "name": "Radiosignal svakt under" },
+      "radio_critical": { "name": "Radiosignal kritisk under" }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "ok": "Alt i orden",
+          "bridge_offline": "Bridge svarer ikke",
+          "cloud_offline": "Ingen tilkobling til Tibber",
+          "pulse_disconnected": "Pulse ikke tilkoblet",
+          "no_meter_data": "Ingen data fra måleren",
+          "battery_critical": "Batteri kritisk",
+          "wifi_critical": "Wi-Fi kritisk",
+          "radio_critical": "Radiosignal kritisk",
+          "battery_low": "Batteri lavt",
+          "wifi_weak": "Wi-Fi svakt",
+          "radio_weak": "Radiosignal svakt",
+          "updating": "Fastvareoppdatering pågår"
+        },
+        "state_attributes": {
+          "level": {
+            "name": "Nivå",
+            "state": {
+              "ok": "I orden",
+              "warn": "Advarsel",
+              "bad": "Problem"
+            }
+          },
+          "pulse": { "name": "Pulse" },
+          "battery": { "name": "Batteri" },
+          "signal": { "name": "Signal" }
+        }
+      },
+      "wifi_signal": { "name": "Wi-Fi-signal" },
+      "last_boot": { "name": "Siste oppstart" },
+      "battery": { "name": "Batteri" },
+      "battery_voltage": { "name": "Batterispenning" },
+      "temperature": { "name": "Temperatur" },
+      "signal": { "name": "Radiosignal" }
+    }
+  }
+}

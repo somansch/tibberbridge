@@ -1,0 +1,50 @@
+{
+  "entity": {
+    "sensor": {
+      "status": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "bridge_offline": "mdi:router-wireless-off",
+          "cloud_offline": "mdi:cloud-off-outline",
+          "pulse_disconnected": "mdi:access-point-off",
+          "no_meter_data": "mdi:meter-electric-outline",
+          "battery_critical": "mdi:battery-alert-variant-outline",
+          "battery_low": "mdi:battery-low",
+          "updating": "mdi:update",
+          "wifi_critical": "mdi:wifi-strength-alert-outline",
+          "wifi_weak": "mdi:wifi-strength-1",
+          "radio_critical": "mdi:signal-off",
+          "radio_weak": "mdi:signal-cellular-1"
+        }
+      }
+    },
+    "date": {
+      "battery_changed": {
+        "default": "mdi:battery-sync-outline"
+      }
+    },
+    "number": {
+      "battery_warn": {
+        "default": "mdi:battery-low"
+      },
+      "battery_critical": {
+        "default": "mdi:battery-alert-variant-outline"
+      },
+      "offline_after": {
+        "default": "mdi:timer-sand"
+      },
+      "wifi_weak": {
+        "default": "mdi:wifi-strength-1"
+      },
+      "wifi_critical": {
+        "default": "mdi:wifi-strength-alert-outline"
+      },
+      "radio_weak": {
+        "default": "mdi:signal-cellular-1"
+      },
+      "radio_critical": {
+        "default": "mdi:signal-off"
+      }
+    }
+  }
+}

@@ -1,0 +1,75 @@
+"""Tibber Bridge: the bridge's own status and the Pulse's battery,
+read from the bridge's local web server - and a dashboard card for them."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_SCAN_INTERVAL, Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.typing import ConfigType
+
+from . import websocket
+from .bundle import CARD_RESOURCE_PATHS, async_install_blueprints, async_register_card
+from .const import DEFAULT_SCAN_INTERVAL, DOMAIN, SIGNAL_ENTRY_LOADED
+from .coordinator import TibberBridgeCoordinator
+from .lovelace_resource import async_unregister as async_unregister_resource
+
+PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.DATE, Platform.NUMBER, Platform.SENSOR]
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Put the dashboard card and the blueprint in place, once for the
+    domain - before the first entry is set up, and whether or not one ever
+    is. See bundle.py; websocket.py is what the card reads."""
+    await async_register_card(hass)
+    await async_install_blueprints(hass)
+    websocket.async_register(hass)
+    return True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    coordinator = TibberBridgeCoordinator(hass, entry)
+    await coordinator.async_config_entry_first_refresh()
+    coordinator.register_bridge_device()
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
+    entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    # For the cards already open: their subscription moves to this coordinator.
+    async_dispatcher_send(hass, SIGNAL_ENTRY_LOADED, entry.entry_id, coordinator)
+    return True
+
+
+async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Every option takes effect in place, without a reload: the polling
+    interval is handed to the coordinator, and the entities and cards read
+    the others afresh - so a threshold changed on a card shows at once."""
+    coordinator: TibberBridgeCoordinator | None = hass.data.get(DOMAIN, {}).get(entry.entry_id)
+    if coordinator is None:
+        await hass.config_entries.async_reload(entry.entry_id)
+        return
+    coordinator.update_interval = timedelta(
+        seconds=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+    )
+    coordinator.async_update_listeners()
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        hass.data[DOMAIN].pop(entry.entry_id, None)
+    return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Take the card back out of the dashboards' resources with the last
+    entry. Home Assistant takes the entry off its list before calling this,
+    so an empty list means nothing of the integration is left."""
+    if hass.config_entries.async_entries(DOMAIN):
+        return
+    await async_unregister_resource(hass, CARD_RESOURCE_PATHS)

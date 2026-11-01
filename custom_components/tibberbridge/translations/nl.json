@@ -1,0 +1,132 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Tibber Bridge verbinden",
+        "description": "De webserver van de bridge moet ingeschakeld zijn: zet in de access-pointmodus van de bridge onder Params `webserver_force_enable` aan en sla de params op in het flashgeheugen. Het wachtwoord is het wachtwoord dat op de bridge is gedrukt.",
+        "data": {
+          "host": "Host of IP-adres",
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord"
+        }
+      },
+      "reauth_confirm": {
+        "title": "De bridge heeft de inloggegevens geweigerd",
+        "description": "Voer de inloggegevens van de webserver voor {host} opnieuw in.",
+        "data": {
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "De bridge reageerde niet. Is de webserver ingeschakeld en klopt het adres?",
+      "invalid_auth": "De bridge heeft de gebruikersnaam of het wachtwoord geweigerd.",
+      "unknown": "De bridge gaf een onverwacht antwoord. Zie het logboek."
+    },
+    "abort": {
+      "already_configured": "Deze bridge is al ingesteld.",
+      "reauth_successful": "De inloggegevens zijn geaccepteerd."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tibber Bridge-opties",
+        "sections": {
+          "bridge": {
+            "name": "Bridge",
+            "description": "Het opvragen en de wifi van de bridge.",
+            "data": {
+              "scan_interval": "Opvraaginterval",
+              "wifi_weak": "Wifi zwak onder",
+              "wifi_critical": "Wifi kritiek onder"
+            },
+            "data_description": {
+              "scan_interval": "Hoe vaak de bridge wordt opgevraagd. De Pulse meldt zijn batterij en temperatuur hooguit elke vijf minuten, vaak minder vaak; de verbinding en de status van de bridge zijn live.",
+              "wifi_weak": "Hieronder meldt de Status-sensor Wifi zwak en toont de kaart de wifi van de bridge in de waarschuwingskleur. Dezelfde instelling als de getalentiteit op de bridge.",
+              "wifi_critical": "Hieronder meldt de Status-sensor Wifi kritiek en toont de kaart de wifi van de bridge in de probleemkleur. Dezelfde instelling als de getalentiteit op de bridge."
+            }
+          },
+          "pulse": {
+            "name": "Pulse",
+            "description": "Elke Pulse die aan de bridge is gekoppeld: wanneer hij als niet verbonden geldt, zijn batterij en zijn radioverbinding.",
+            "data": {
+              "offline_after": "Geldt als niet verbonden na",
+              "battery_warn": "Batterij laag onder",
+              "battery_critical": "Batterij kritiek onder",
+              "radio_weak": "Radiosignaal zwak onder",
+              "radio_critical": "Radiosignaal kritiek onder"
+            },
+            "data_description": {
+              "offline_after": "Een Pulse die zo lang geen pakket heeft geleverd, wordt als niet verbonden getoond. Dezelfde instelling als de getalentiteit op elke Pulse.",
+              "battery_warn": "De Status-sensor meldt Batterij laag zolang een Pulse op batterijen hieronder zit. Dezelfde instelling als de getalentiteit op elke Pulse.",
+              "battery_critical": "De Status-sensor meldt Batterij kritiek zolang een Pulse op batterijen hieronder zit. Dezelfde instelling als de getalentiteit op elke Pulse.",
+              "radio_weak": "Hieronder meldt de Status-sensor Radiosignaal zwak en toont de kaart de radioverbinding van een Pulse in de waarschuwingskleur. De 868 MHz-verbinding reikt bij dezelfde waarde veel verder dan wifi. Dezelfde instelling als de getalentiteit op elke Pulse.",
+              "radio_critical": "Hieronder meldt de Status-sensor Radiosignaal kritiek en toont de kaart de radioverbinding van een Pulse in de probleemkleur. Dezelfde instelling als de getalentiteit op elke Pulse."
+            }
+          }
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "online": { "name": "Online" },
+      "cloud": { "name": "Cloudverbinding" },
+      "firmware": { "name": "Firmware" },
+      "connected": { "name": "Verbonden" },
+      "usb_power": { "name": "USB-voeding" }
+    },
+    "date": {
+      "battery_changed": { "name": "Batterij vervangen" }
+    },
+    "number": {
+      "battery_warn": { "name": "Batterij laag onder" },
+      "battery_critical": { "name": "Batterij kritiek onder" },
+      "offline_after": { "name": "Niet verbonden na" },
+      "wifi_weak": { "name": "Wifi zwak onder" },
+      "wifi_critical": { "name": "Wifi kritiek onder" },
+      "radio_weak": { "name": "Radiosignaal zwak onder" },
+      "radio_critical": { "name": "Radiosignaal kritiek onder" }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "ok": "Alles in orde",
+          "bridge_offline": "Bridge reageert niet",
+          "cloud_offline": "Geen verbinding met Tibber",
+          "pulse_disconnected": "Pulse niet verbonden",
+          "no_meter_data": "Geen gegevens van de meter",
+          "battery_critical": "Batterij kritiek",
+          "wifi_critical": "Wifi kritiek",
+          "radio_critical": "Radiosignaal kritiek",
+          "battery_low": "Batterij laag",
+          "wifi_weak": "Wifi zwak",
+          "radio_weak": "Radiosignaal zwak",
+          "updating": "Firmware-update bezig"
+        },
+        "state_attributes": {
+          "level": {
+            "name": "Niveau",
+            "state": {
+              "ok": "In orde",
+              "warn": "Waarschuwing",
+              "bad": "Probleem"
+            }
+          },
+          "pulse": { "name": "Pulse" },
+          "battery": { "name": "Batterij" },
+          "signal": { "name": "Signaal" }
+        }
+      },
+      "wifi_signal": { "name": "Wifi-signaal" },
+      "last_boot": { "name": "Laatste opstart" },
+      "battery": { "name": "Batterij" },
+      "battery_voltage": { "name": "Batterijspanning" },
+      "temperature": { "name": "Temperatuur" },
+      "signal": { "name": "Radiosignaal" }
+    }
+  }
+}

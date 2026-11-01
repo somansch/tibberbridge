@@ -1,0 +1,132 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Tibber Bridge verbinden",
+        "description": "Der Webserver der Bridge muss eingeschaltet sein: im Access-Point-Modus der Bridge unter Params `webserver_force_enable` setzen und die Params in den Flash speichern. Das Passwort ist das auf der Bridge aufgedruckte.",
+        "data": {
+          "host": "Host oder IP-Adresse",
+          "username": "Benutzername",
+          "password": "Passwort"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Die Bridge hat die Anmeldung abgelehnt",
+        "description": "Gib die Zugangsdaten des Webservers für {host} erneut ein.",
+        "data": {
+          "username": "Benutzername",
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Die Bridge hat nicht geantwortet. Ist ihr Webserver eingeschaltet und stimmt die Adresse?",
+      "invalid_auth": "Die Bridge hat Benutzername oder Passwort abgelehnt.",
+      "unknown": "Die Bridge hat etwas Unerwartetes geantwortet. Siehe Protokoll."
+    },
+    "abort": {
+      "already_configured": "Diese Bridge ist bereits eingerichtet.",
+      "reauth_successful": "Die Zugangsdaten wurden angenommen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tibber-Bridge-Optionen",
+        "sections": {
+          "bridge": {
+            "name": "Bridge",
+            "description": "Die Abfrage und das WLAN der Bridge.",
+            "data": {
+              "scan_interval": "Abfrageintervall",
+              "wifi_weak": "WLAN schwach unter",
+              "wifi_critical": "WLAN kritisch unter"
+            },
+            "data_description": {
+              "scan_interval": "Wie oft die Bridge gefragt wird. Der Pulse meldet Batterie und Temperatur höchstens alle fünf Minuten, oft seltener; Funkverbindung und Bridge-Status sind live.",
+              "wifi_weak": "Darunter meldet der Sensor Status WLAN schwach, und die Karte zeigt das WLAN der Bridge in der Warnfarbe. Dieselbe Einstellung wie die Zahlen-Entität an der Bridge.",
+              "wifi_critical": "Darunter meldet der Sensor Status WLAN kritisch, und die Karte zeigt das WLAN der Bridge in der Problemfarbe. Dieselbe Einstellung wie die Zahlen-Entität an der Bridge."
+            }
+          },
+          "pulse": {
+            "name": "Pulse",
+            "description": "Jeder an die Bridge gekoppelte Pulse: wann er als getrennt gilt, seine Batterie und seine Funkverbindung.",
+            "data": {
+              "offline_after": "Gilt als getrennt nach",
+              "battery_warn": "Batterie schwach unter",
+              "battery_critical": "Batterie kritisch unter",
+              "radio_weak": "Funksignal schwach unter",
+              "radio_critical": "Funksignal kritisch unter"
+            },
+            "data_description": {
+              "offline_after": "Ein Pulse, der so lange kein Paket geliefert hat, wird als getrennt angezeigt. Dieselbe Einstellung wie die Zahlen-Entität an jedem Pulse.",
+              "battery_warn": "Der Sensor Status meldet Batterie schwach, solange ein Pulse im Batteriebetrieb darunter liegt. Dieselbe Einstellung wie die Zahlen-Entität an jedem Pulse.",
+              "battery_critical": "Der Sensor Status meldet Batterie kritisch, solange ein Pulse im Batteriebetrieb darunter liegt. Dieselbe Einstellung wie die Zahlen-Entität an jedem Pulse.",
+              "radio_weak": "Darunter meldet der Sensor Status Funksignal schwach, und die Karte zeigt die Funkverbindung eines Pulse in der Warnfarbe. Die 868-MHz-Verbindung reicht beim selben Wert viel weiter als WLAN. Dieselbe Einstellung wie die Zahlen-Entität an jedem Pulse.",
+              "radio_critical": "Darunter meldet der Sensor Status Funksignal kritisch, und die Karte zeigt die Funkverbindung eines Pulse in der Problemfarbe. Dieselbe Einstellung wie die Zahlen-Entität an jedem Pulse."
+            }
+          }
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "online": { "name": "Online" },
+      "cloud": { "name": "Cloud-Verbindung" },
+      "firmware": { "name": "Firmware" },
+      "connected": { "name": "Verbunden" },
+      "usb_power": { "name": "USB-Strom" }
+    },
+    "date": {
+      "battery_changed": { "name": "Batterie gewechselt" }
+    },
+    "number": {
+      "battery_warn": { "name": "Batterie schwach unter" },
+      "battery_critical": { "name": "Batterie kritisch unter" },
+      "offline_after": { "name": "Getrennt nach" },
+      "wifi_weak": { "name": "WLAN schwach unter" },
+      "wifi_critical": { "name": "WLAN kritisch unter" },
+      "radio_weak": { "name": "Funksignal schwach unter" },
+      "radio_critical": { "name": "Funksignal kritisch unter" }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "ok": "Alles in Ordnung",
+          "bridge_offline": "Bridge antwortet nicht",
+          "cloud_offline": "Keine Verbindung zu Tibber",
+          "pulse_disconnected": "Pulse nicht verbunden",
+          "no_meter_data": "Keine Daten vom Zähler",
+          "battery_critical": "Batterie kritisch",
+          "wifi_critical": "WLAN kritisch",
+          "radio_critical": "Funksignal kritisch",
+          "battery_low": "Batterie schwach",
+          "wifi_weak": "WLAN schwach",
+          "radio_weak": "Funksignal schwach",
+          "updating": "Firmware-Update läuft"
+        },
+        "state_attributes": {
+          "level": {
+            "name": "Stufe",
+            "state": {
+              "ok": "In Ordnung",
+              "warn": "Warnung",
+              "bad": "Problem"
+            }
+          },
+          "pulse": { "name": "Pulse" },
+          "battery": { "name": "Batterie" },
+          "signal": { "name": "Signal" }
+        }
+      },
+      "wifi_signal": { "name": "WLAN-Signal" },
+      "last_boot": { "name": "Letzter Start" },
+      "battery": { "name": "Batterie" },
+      "battery_voltage": { "name": "Batteriespannung" },
+      "temperature": { "name": "Temperatur" },
+      "signal": { "name": "Funksignal" }
+    }
+  }
+}

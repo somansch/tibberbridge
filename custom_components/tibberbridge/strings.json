@@ -1,0 +1,132 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect the Tibber Bridge",
+        "description": "The bridge's web server has to be switched on: in the bridge's access-point mode, under Params, set `webserver_force_enable` and store the params to flash. The password is the one printed on the bridge.",
+        "data": {
+          "host": "Host or IP address",
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "The bridge refused the credentials",
+        "description": "Enter the web server's credentials for {host} again.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The bridge did not answer. Is its web server switched on, and is the address right?",
+      "invalid_auth": "The bridge refused the username or password.",
+      "unknown": "The bridge answered with something unexpected. See the log."
+    },
+    "abort": {
+      "already_configured": "This bridge is already set up.",
+      "reauth_successful": "The credentials were accepted."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tibber Bridge options",
+        "sections": {
+          "bridge": {
+            "name": "Bridge",
+            "description": "The polling and the bridge's Wi-Fi.",
+            "data": {
+              "scan_interval": "Polling interval",
+              "wifi_weak": "Wi-Fi weak below",
+              "wifi_critical": "Wi-Fi critical below"
+            },
+            "data_description": {
+              "scan_interval": "How often the bridge is asked. The Pulse reports its battery and temperature every five minutes at the most, often less often; the link and the bridge's status are live.",
+              "wifi_weak": "Below this the Status sensor reads Wi-Fi weak and the card shows the bridge's Wi-Fi in the warning colour. The same setting as the number entity on the bridge.",
+              "wifi_critical": "Below this the Status sensor reads Wi-Fi critical and the card shows the bridge's Wi-Fi in the problem colour. The same setting as the number entity on the bridge."
+            }
+          },
+          "pulse": {
+            "name": "Pulse",
+            "description": "Every Pulse paired to the bridge: when it counts as disconnected, its battery and its radio link.",
+            "data": {
+              "offline_after": "Counts as disconnected after",
+              "battery_warn": "Battery low below",
+              "battery_critical": "Battery critical below",
+              "radio_weak": "Radio signal weak below",
+              "radio_critical": "Radio signal critical below"
+            },
+            "data_description": {
+              "offline_after": "A Pulse that has not delivered a packet for this long is shown as disconnected. The same setting as the number entity on each Pulse.",
+              "battery_warn": "The Status sensor reads Battery low while a Pulse on batteries is below this. The same setting as the number entity on each Pulse.",
+              "battery_critical": "The Status sensor reads Battery critical while a Pulse on batteries is below this. The same setting as the number entity on each Pulse.",
+              "radio_weak": "Below this the Status sensor reads Radio signal weak and the card shows a Pulse's radio link in the warning colour. The 868 MHz link carries much further than Wi-Fi at the same figure. The same setting as the number entity on each Pulse.",
+              "radio_critical": "Below this the Status sensor reads Radio signal critical and the card shows a Pulse's radio link in the problem colour. The same setting as the number entity on each Pulse."
+            }
+          }
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "online": { "name": "Online" },
+      "cloud": { "name": "Cloud connection" },
+      "firmware": { "name": "Firmware" },
+      "connected": { "name": "Connected" },
+      "usb_power": { "name": "USB power" }
+    },
+    "date": {
+      "battery_changed": { "name": "Battery changed" }
+    },
+    "number": {
+      "battery_warn": { "name": "Battery low below" },
+      "battery_critical": { "name": "Battery critical below" },
+      "offline_after": { "name": "Disconnected after" },
+      "wifi_weak": { "name": "Wi-Fi weak below" },
+      "wifi_critical": { "name": "Wi-Fi critical below" },
+      "radio_weak": { "name": "Radio signal weak below" },
+      "radio_critical": { "name": "Radio signal critical below" }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "ok": "All fine",
+          "bridge_offline": "Bridge not answering",
+          "cloud_offline": "No connection to Tibber",
+          "pulse_disconnected": "Pulse not connected",
+          "no_meter_data": "No data from the meter",
+          "battery_critical": "Battery critical",
+          "wifi_critical": "Wi-Fi critical",
+          "radio_critical": "Radio signal critical",
+          "battery_low": "Battery low",
+          "wifi_weak": "Wi-Fi weak",
+          "radio_weak": "Radio signal weak",
+          "updating": "Firmware update running"
+        },
+        "state_attributes": {
+          "level": {
+            "name": "Level",
+            "state": {
+              "ok": "Fine",
+              "warn": "Warning",
+              "bad": "Problem"
+            }
+          },
+          "pulse": { "name": "Pulse" },
+          "battery": { "name": "Battery" },
+          "signal": { "name": "Signal" }
+        }
+      },
+      "wifi_signal": { "name": "Wi-Fi signal" },
+      "last_boot": { "name": "Last boot" },
+      "battery": { "name": "Battery" },
+      "battery_voltage": { "name": "Battery voltage" },
+      "temperature": { "name": "Temperature" },
+      "signal": { "name": "Radio signal" }
+    }
+  }
+}

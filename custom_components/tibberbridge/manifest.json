@@ -1,0 +1,22 @@
+{
+  "domain": "tibberbridge",
+  "name": "Tibber Bridge",
+  "after_dependencies": [
+    "lovelace",
+    "recorder"
+  ],
+  "codeowners": [
+    "@somansch"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/somansch/tibberbridge",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/somansch/tibberbridge/issues",
+  "version": "1.0.0"
+}
