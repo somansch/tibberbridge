@@ -1,6 +1,7 @@
 # <img src="https://raw.githubusercontent.com/somansch/tibberbridge/main/custom_components/tibberbridge/brand/icon.png" width="40" height="40" align="top"> Tibber Bridge Integration for Home Assistant - the bridge's health and your Pulse's battery, straight from your LAN
 
 [![GitHub release](https://img.shields.io/github/v/release/somansch/tibberbridge)](https://github.com/somansch/tibberbridge/releases/latest)
+[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![License](https://img.shields.io/github/license/somansch/tibberbridge)](https://github.com/somansch/tibberbridge/blob/main/LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/somansch/tibberbridge/total)](https://github.com/somansch/tibberbridge/releases)
 [![Downloads@latest](https://img.shields.io/github/downloads/somansch/tibberbridge/latest/total)](https://github.com/somansch/tibberbridge/releases/latest)
@@ -27,8 +28,8 @@ Typical reasons to use it:
 ## Quick start
 
 1. **Switch the bridge's web server on** - once, it stays on. See [Before you start](#before-you-start-switch-the-web-server-on).
-2. **Install** via [HACS](#hacs) or [manually](#manual), then restart Home Assistant.
-3. Go to **Settings → Devices & Services → Add Integration** and search for "Tibber Bridge". Enter the bridge's IP address, the username `admin` and the password printed on the bridge.
+2. **Install** via [HACS](#hacs-recommended) or [manually](#manual), then restart Home Assistant.
+3. Go to **Settings → Devices & Services**. Home Assistant finds the bridge on your network by itself and lists it under **Discovered**: **Add**, then the username `admin` and the password printed on the bridge. Or **Add Integration** and search for "Tibber Bridge" - the address of a bridge found on the network is filled in, and can be changed.
 4. Put it on a dashboard: **Add card → Tibber Bridge** gives you the [card that comes with the integration](#tibber-bridge-card).
 5. Want to be told rather than to look it up? Create an automation from the [Status Alerts blueprint](#blueprint-status-alerts), which is installed along with the integration.
 6. Set the day you last changed the Pulse's batteries in its **Battery changed** entity; the card's battery graph starts on it.
@@ -40,6 +41,7 @@ That is the whole setup. Everything below covers the individual parts in more de
 **Setting up**
 
 - [Before you start: switch the web server on](#before-you-start-switch-the-web-server-on)
+- [Changing the address or the password](#changing-the-address-or-the-password) - and a bridge that moves to another address
 - [Options](#options) - the polling interval and the thresholds for the battery, the Wi-Fi and the radio link
 
 **What it reads**
@@ -77,6 +79,14 @@ Tibber ships the bridge with its web server off. Once, and it stays on:
 ### Firmware
 
 The paths this integration reads (`/status.json`, `/nodes.json`, `/node_metrics.json`) are those of the bridge firmware of 2025 and 2026. Older firmware served `/nodes/<id>/metrics` instead; if your bridge still does, update it through the Tibber app first.
+
+## Changing the address or the password
+
+**Reconfigure** in the ⋮ menu of the integration's entry changes the bridge's address, the username and the password. The fields come filled in with what is stored - the password hidden, with an eye to show it - and the bridge is asked before anything is saved, so a typo is refused on the spot. An address that answers as a different bridge is refused too; set that one up as a new entry.
+
+A bridge that gets another address from the router does not need any of this. It announces itself on the network, Home Assistant finds it at the new address, and the entry takes the address over and reconnects.
+
+Finding the bridge, at setup and after a move, needs Home Assistant's network discovery (zeroconf, part of the default configuration) and the bridge in the same network as Home Assistant. Without it, enter the address by hand.
 
 ## Options
 
@@ -340,12 +350,14 @@ Three things, in one download:
   After the first installation, load the dashboard page once - a page that is already open holds nothing of the card yet. From then on an update reaches every open page by itself: after Home Assistant restarts, the card checks which version is served and takes the new one over in place, with no reload and no cache to clear.
 - The **[Status Alerts blueprint](#blueprint-status-alerts)**, put into `config/blueprints/automation/tibberbridge/` on start.
 
-### HACS
+### HACS (recommended)
 
-1. Open HACS in Home Assistant, and under its menu pick **Custom repositories**
-2. Add `https://github.com/somansch/tibberbridge` as an **Integration**
-3. Search for "Tibber Bridge", click **Download**
-4. Restart Home Assistant
+Tibber Bridge is part of the default HACS integration list:
+
+1. Open HACS in Home Assistant
+2. Search for "Tibber Bridge"
+3. Click the "Download" button
+4. Restart HA
 
 ### Manual
 

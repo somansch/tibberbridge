@@ -1,5 +1,6 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "user": {
         "title": "Koble til Tibber Bridge",
@@ -8,6 +9,9 @@
           "host": "Vert eller IP-adresse",
           "username": "Brukernavn",
           "password": "Passord"
+        },
+        "data_description": {
+          "host": "Fylt inn med en bridge som ble funnet i nettverket, hvis det finnes en - endre den hvis det ikke er den riktige."
         }
       },
       "reauth_confirm": {
@@ -16,6 +20,27 @@
         "data": {
           "username": "Brukernavn",
           "password": "Passord"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Tibber Bridge funnet",
+        "description": "En Tibber Bridge svarte på {host}. Skriv inn påloggingsinformasjonen til webserveren for å sette den opp. Passordet er det som står trykt på bridgen.",
+        "data": {
+          "username": "Brukernavn",
+          "password": "Passord"
+        }
+      },
+      "reconfigure": {
+        "title": "Endre tilkoblingen til bridgen",
+        "description": "Bridgens adresse og påloggingsinformasjonen til webserveren. En bridge som har fått en annen adresse av seg selv, blir som regel funnet igjen automatisk.",
+        "data": {
+          "host": "Vert eller IP-adresse",
+          "username": "Brukernavn",
+          "password": "Passord"
+        },
+        "data_description": {
+          "host": "Adressen bridgen svarer på i nettverket ditt.",
+          "password": "Passordet som står trykt på bridgen. Øyet viser det."
         }
       }
     },
@@ -26,7 +51,10 @@
     },
     "abort": {
       "already_configured": "Denne bridgen er allerede satt opp.",
-      "reauth_successful": "Påloggingsinformasjonen ble godtatt."
+      "reauth_successful": "Påloggingsinformasjonen ble godtatt.",
+      "reconfigure_successful": "De nye innstillingene ble godtatt.",
+      "wrong_device": "På denne adressen svarer en annen bridge. Sett den opp som en ny i stedet.",
+      "not_tibber_bridge": "Enheten som ble funnet, er ikke en Tibber Bridge."
     }
   },
   "options": {

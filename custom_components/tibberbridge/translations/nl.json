@@ -1,5 +1,6 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "user": {
         "title": "Tibber Bridge verbinden",
@@ -8,6 +9,9 @@
           "host": "Host of IP-adres",
           "username": "Gebruikersnaam",
           "password": "Wachtwoord"
+        },
+        "data_description": {
+          "host": "Ingevuld met een bridge die in het netwerk is gevonden, als die er is - wijzig het als het niet de juiste is."
         }
       },
       "reauth_confirm": {
@@ -16,6 +20,27 @@
         "data": {
           "username": "Gebruikersnaam",
           "password": "Wachtwoord"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Tibber Bridge gevonden",
+        "description": "Op {host} heeft een Tibber Bridge gereageerd. Voer de inloggegevens van de webserver in om hem in te stellen. Het wachtwoord is het wachtwoord dat op de bridge is gedrukt.",
+        "data": {
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord"
+        }
+      },
+      "reconfigure": {
+        "title": "Verbinding met de bridge wijzigen",
+        "description": "Het adres van de bridge en de inloggegevens van de webserver. Een bridge die vanzelf een ander adres heeft gekregen, wordt meestal automatisch teruggevonden.",
+        "data": {
+          "host": "Host of IP-adres",
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord"
+        },
+        "data_description": {
+          "host": "Het adres waarop de bridge in je netwerk reageert.",
+          "password": "Het wachtwoord dat op de bridge is gedrukt. Het oog toont het."
         }
       }
     },
@@ -26,7 +51,10 @@
     },
     "abort": {
       "already_configured": "Deze bridge is al ingesteld.",
-      "reauth_successful": "De inloggegevens zijn geaccepteerd."
+      "reauth_successful": "De inloggegevens zijn geaccepteerd.",
+      "reconfigure_successful": "De nieuwe instellingen zijn overgenomen.",
+      "wrong_device": "Op dit adres reageert een andere bridge. Stel die in plaats daarvan als nieuwe in.",
+      "not_tibber_bridge": "Het gevonden apparaat is geen Tibber Bridge."
     }
   },
   "options": {

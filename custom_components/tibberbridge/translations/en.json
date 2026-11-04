@@ -1,5 +1,6 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "user": {
         "title": "Connect the Tibber Bridge",
@@ -8,6 +9,9 @@
           "host": "Host or IP address",
           "username": "Username",
           "password": "Password"
+        },
+        "data_description": {
+          "host": "Filled in with a bridge found on your network, when there is one - change it if it is not the right one."
         }
       },
       "reauth_confirm": {
@@ -16,6 +20,27 @@
         "data": {
           "username": "Username",
           "password": "Password"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Tibber Bridge found",
+        "description": "A Tibber Bridge answered at {host}. Enter its web server's credentials to set it up. The password is the one printed on the bridge.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the bridge's connection",
+        "description": "The bridge's address and its web server's credentials. A bridge that has moved to another address on its own is usually found again by itself.",
+        "data": {
+          "host": "Host or IP address",
+          "username": "Username",
+          "password": "Password"
+        },
+        "data_description": {
+          "host": "The address the bridge answers on in your network.",
+          "password": "The password printed on the bridge. The eye shows it."
         }
       }
     },
@@ -26,7 +51,10 @@
     },
     "abort": {
       "already_configured": "This bridge is already set up.",
-      "reauth_successful": "The credentials were accepted."
+      "reauth_successful": "The credentials were accepted.",
+      "reconfigure_successful": "The new settings were accepted.",
+      "wrong_device": "That address belongs to a different bridge. Set it up as a new one instead.",
+      "not_tibber_bridge": "The device found is not a Tibber Bridge."
     }
   },
   "options": {

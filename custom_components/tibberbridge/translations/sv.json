@@ -1,5 +1,6 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "user": {
         "title": "Anslut Tibber Bridge",
@@ -8,6 +9,9 @@
           "host": "Värd eller IP-adress",
           "username": "Användarnamn",
           "password": "Lösenord"
+        },
+        "data_description": {
+          "host": "Ifyllt med en Bridge som hittades i nätverket, om det finns någon - ändra den om det inte är rätt."
         }
       },
       "reauth_confirm": {
@@ -16,6 +20,27 @@
         "data": {
           "username": "Användarnamn",
           "password": "Lösenord"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Tibber Bridge hittad",
+        "description": "En Tibber Bridge svarade på {host}. Ange webbserverns inloggningsuppgifter för att konfigurera den. Lösenordet är det som är tryckt på Bridgen.",
+        "data": {
+          "username": "Användarnamn",
+          "password": "Lösenord"
+        }
+      },
+      "reconfigure": {
+        "title": "Ändra anslutningen till Bridgen",
+        "description": "Bridgens adress och webbserverns inloggningsuppgifter. En Bridge som har fått en annan adress av sig själv hittas oftast igen automatiskt.",
+        "data": {
+          "host": "Värd eller IP-adress",
+          "username": "Användarnamn",
+          "password": "Lösenord"
+        },
+        "data_description": {
+          "host": "Adressen som Bridgen svarar på i ditt nätverk.",
+          "password": "Lösenordet som är tryckt på Bridgen. Ögat visar det."
         }
       }
     },
@@ -26,7 +51,10 @@
     },
     "abort": {
       "already_configured": "Den här Bridgen är redan konfigurerad.",
-      "reauth_successful": "Inloggningsuppgifterna godkändes."
+      "reauth_successful": "Inloggningsuppgifterna godkändes.",
+      "reconfigure_successful": "De nya inställningarna godkändes.",
+      "wrong_device": "På den här adressen svarar en annan Bridge. Konfigurera den som en ny i stället.",
+      "not_tibber_bridge": "Enheten som hittades är inte en Tibber Bridge."
     }
   },
   "options": {

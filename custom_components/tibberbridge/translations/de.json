@@ -1,5 +1,6 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "user": {
         "title": "Tibber Bridge verbinden",
@@ -8,6 +9,9 @@
           "host": "Host oder IP-Adresse",
           "username": "Benutzername",
           "password": "Passwort"
+        },
+        "data_description": {
+          "host": "Vorausgefüllt mit einer Bridge, die im Netzwerk gefunden wurde, falls es eine gibt - ändere sie, wenn es nicht die richtige ist."
         }
       },
       "reauth_confirm": {
@@ -16,6 +20,27 @@
         "data": {
           "username": "Benutzername",
           "password": "Passwort"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Tibber Bridge gefunden",
+        "description": "Unter {host} hat eine Tibber Bridge geantwortet. Gib die Zugangsdaten ihres Webservers ein, um sie einzurichten. Das Passwort ist das auf der Bridge aufgedruckte.",
+        "data": {
+          "username": "Benutzername",
+          "password": "Passwort"
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung zur Bridge ändern",
+        "description": "Die Adresse der Bridge und die Zugangsdaten ihres Webservers. Eine Bridge, die von selbst eine andere Adresse bekommen hat, wird meist von allein wiedergefunden.",
+        "data": {
+          "host": "Host oder IP-Adresse",
+          "username": "Benutzername",
+          "password": "Passwort"
+        },
+        "data_description": {
+          "host": "Die Adresse, unter der die Bridge in deinem Netzwerk antwortet.",
+          "password": "Das auf der Bridge aufgedruckte Passwort. Das Auge zeigt es an."
         }
       }
     },
@@ -26,7 +51,10 @@
     },
     "abort": {
       "already_configured": "Diese Bridge ist bereits eingerichtet.",
-      "reauth_successful": "Die Zugangsdaten wurden angenommen."
+      "reauth_successful": "Die Zugangsdaten wurden angenommen.",
+      "reconfigure_successful": "Die neuen Einstellungen wurden übernommen.",
+      "wrong_device": "Unter dieser Adresse antwortet eine andere Bridge. Richte sie stattdessen neu ein.",
+      "not_tibber_bridge": "Das gefundene Gerät ist keine Tibber Bridge."
     }
   },
   "options": {

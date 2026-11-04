@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
 
@@ -40,6 +41,10 @@ from .const import (
     MIN_SCAN_INTERVAL,
     SIGNAL_THRESHOLDS,
 )
+from .discovery import async_find_bridges, mac_suffix
+
+if TYPE_CHECKING:
+    from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -94,6 +99,10 @@ class TibberBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
 
     def __init__(self) -> None:
         self._reauth_entry: ConfigEntry | None = None
+        # Bridges the setup form found on the LAN, IP -> announced host name.
+        self._found: dict[str, str] | None = None
+        # The address a discovery announced, for zeroconf_confirm.
+        self._discovered_host: str | None = None
 
     async def _async_try(
         self, host: str, username: str, password: str
@@ -118,23 +127,156 @@ class TibberBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
             identity = {"hostname": "", "mac": ""}
         return {}, identity
 
+    async def _async_create(
+        self, host: str, user_input: dict[str, Any], identity: dict[str, str]
+    ):
+        """The entry for a bridge that answered - unless it is set up already,
+        in which case that entry takes the address it answered on."""
+        mac = identity.get("mac") or ""
+        await self.async_set_unique_id(mac or host, raise_on_progress=False)
+        self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+        # A discovery of this bridge, still waiting under its short id, is
+        # done with once the bridge is set up here.
+        for flow in self._async_in_progress(include_uninitialized=True):
+            short = flow["context"].get("unique_id") or ""
+            if mac and short and short != mac and mac.endswith(short):
+                self.hass.config_entries.flow.async_abort(flow["flow_id"])
+        title = "Tibber Bridge"
+        if self._async_current_entries(include_ignore=False):
+            title = f"Tibber Bridge {identity.get('hostname') or host}"
+        return self.async_create_entry(
+            title=title,
+            data={
+                CONF_HOST: host,
+                CONF_USERNAME: user_input[CONF_USERNAME],
+                CONF_PASSWORD: user_input[CONF_PASSWORD],
+            },
+        )
+
+    def _host_field(self, typed: str | None):
+        """The address field: what was typed, else the bridges found on the
+        LAN - one filled in, several to pick from, either way editable."""
+        configured = {
+            entry.data.get(CONF_HOST) for entry in self._async_current_entries()
+        }
+        found = {
+            ip: name for ip, name in (self._found or {}).items() if ip not in configured
+        }
+        if typed is None and found:
+            typed = next(iter(found))
+        key = vol.Required(CONF_HOST, default=typed or "")
+        if len(found) < 2:
+            return key, str
+        options = [
+            {"value": ip, "label": f"{ip} ({name})" if name else ip}
+            for ip, name in found.items()
+        ]
+        return key, selector(
+            {"select": {"options": options, "custom_value": True, "mode": "dropdown"}}
+        )
+
     async def async_step_user(self, user_input=None):
         errors: dict[str, str] = {}
-        user_input = user_input or {}
-        if user_input:
+        if user_input is not None:
             host = normalize_host(user_input[CONF_HOST])
             errors, identity = await self._async_try(
                 host, user_input[CONF_USERNAME], user_input[CONF_PASSWORD]
             )
             if not errors:
-                await self.async_set_unique_id(identity.get("mac") or host)
-                self._abort_if_unique_id_configured(updates={CONF_HOST: host})
-                title = "Tibber Bridge"
-                if self._async_current_entries():
-                    title = f"Tibber Bridge {identity.get('hostname') or host}"
-                return self.async_create_entry(
-                    title=title,
-                    data={
+                return await self._async_create(host, user_input, identity)
+        if self._found is None:
+            self._found = await async_find_bridges(self.hass)
+        host_key, host_selector = self._host_field(
+            user_input.get(CONF_HOST) if user_input else None
+        )
+        schema = vol.Schema(
+            {
+                host_key: host_selector,
+                vol.Required(
+                    CONF_USERNAME,
+                    default=(user_input or {}).get(CONF_USERNAME, DEFAULT_USERNAME),
+                ): str,
+                vol.Required(CONF_PASSWORD): PASSWORD,
+            }
+        )
+        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+
+    async def async_step_zeroconf(self, discovery_info: ZeroconfServiceInfo):
+        """A bridge announced itself. One that is set up already takes the
+        address it was found on; a new one is offered for setup."""
+        host = str(discovery_info.ip_address)
+        suffix = mac_suffix(discovery_info.hostname)
+        if not suffix:
+            return self.async_abort(reason="not_tibber_bridge")
+        for entry in self._async_current_entries(include_ignore=False):
+            if (entry.unique_id or "").lower().endswith(suffix):
+                if entry.data.get(CONF_HOST) != host:
+                    _LOGGER.info(
+                        "Tibber Bridge %s moved from %s to %s",
+                        entry.title,
+                        entry.data.get(CONF_HOST),
+                        host,
+                    )
+                    self.hass.config_entries.async_update_entry(
+                        entry, data={**entry.data, CONF_HOST: host}
+                    )
+                    self.hass.config_entries.async_schedule_reload(entry.entry_id)
+                return self.async_abort(reason="already_configured")
+        # Only the last four bytes of the MAC are known before signing in;
+        # they keep a second announcement - and an ignored bridge - from
+        # starting another flow. The full MAC replaces them on setup.
+        await self.async_set_unique_id(suffix)
+        self._abort_if_unique_id_configured()
+        self._discovered_host = host
+        self.context["title_placeholders"] = {"name": f"Tibber Bridge ({host})"}
+        return await self.async_step_zeroconf_confirm()
+
+    async def async_step_zeroconf_confirm(self, user_input=None):
+        host = self._discovered_host
+        assert host is not None
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            errors, identity = await self._async_try(
+                host, user_input[CONF_USERNAME], user_input[CONF_PASSWORD]
+            )
+            if not errors:
+                return await self._async_create(host, user_input, identity)
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_USERNAME,
+                    default=(user_input or {}).get(CONF_USERNAME, DEFAULT_USERNAME),
+                ): str,
+                vol.Required(CONF_PASSWORD): PASSWORD,
+            }
+        )
+        return self.async_show_form(
+            step_id="zeroconf_confirm",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={"host": host},
+        )
+
+    async def async_step_reconfigure(self, user_input=None):
+        """Another address or other credentials for a bridge that is set up."""
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        values = {**entry.data, **(user_input or {})}
+        if user_input is not None:
+            host = normalize_host(user_input[CONF_HOST])
+            errors, identity = await self._async_try(
+                host, user_input[CONF_USERNAME], user_input[CONF_PASSWORD]
+            )
+            if not errors:
+                # A bridge set up by its MAC must still be that bridge; one set
+                # up by its address (the MAC could not be read then) has
+                # nothing to compare with.
+                if identity.get("mac") and entry.unique_id != entry.data.get(CONF_HOST):
+                    await self.async_set_unique_id(identity["mac"])
+                    self._abort_if_unique_id_mismatch(reason="wrong_device")
+                return self.async_update_reload_and_abort(
+                    entry,
+                    data_updates={
                         CONF_HOST: host,
                         CONF_USERNAME: user_input[CONF_USERNAME],
                         CONF_PASSWORD: user_input[CONF_PASSWORD],
@@ -142,14 +284,19 @@ class TibberBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
         schema = vol.Schema(
             {
-                vol.Required(CONF_HOST, default=user_input.get(CONF_HOST, "")): str,
+                vol.Required(CONF_HOST, default=values.get(CONF_HOST, "")): str,
                 vol.Required(
-                    CONF_USERNAME, default=user_input.get(CONF_USERNAME, DEFAULT_USERNAME)
+                    CONF_USERNAME, default=values.get(CONF_USERNAME, DEFAULT_USERNAME)
                 ): str,
-                vol.Required(CONF_PASSWORD): PASSWORD,
+                vol.Required(
+                    CONF_PASSWORD,
+                    description={"suggested_value": values.get(CONF_PASSWORD, "")},
+                ): PASSWORD,
             }
         )
-        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+        return self.async_show_form(
+            step_id="reconfigure", data_schema=schema, errors=errors
+        )
 
     async def async_step_reauth(self, entry_data):
         self._reauth_entry = self.hass.config_entries.async_get_entry(
