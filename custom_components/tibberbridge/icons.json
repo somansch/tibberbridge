@@ -5,6 +5,7 @@
         "default": "mdi:check-circle-outline",
         "state": {
           "bridge_offline": "mdi:router-wireless-off",
+          "auth_failed": "mdi:key-alert-outline",
           "cloud_offline": "mdi:cloud-off-outline",
           "pulse_disconnected": "mdi:access-point-off",
           "no_meter_data": "mdi:meter-electric-outline",

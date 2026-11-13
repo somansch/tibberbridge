@@ -18,10 +18,11 @@ from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, Device
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import TibberBridgeAuthError, TibberBridgeClient, TibberBridgeError
+from .api import TibberBridgeAuthError, TibberBridgeClient, TibberBridgeError, is_mac
 from .const import (
     BATTERY_EMPTY_VOLTS,
     BATTERY_FULL_VOLTS,
+    CONF_NODES,
     CONF_OFFLINE_AFTER,
     DEFAULT_OFFLINE_AFTER,
     DEFAULT_SCAN_INTERVAL,
@@ -36,6 +37,10 @@ _LOGGER = logging.getLogger(__name__)
 # via_device is deprecated since Home Assistant 2026.8 in favour of the
 # registry id; older versions know only the identifier tuple.
 VIA_DEVICE_ID = "via_device_id" in getattr(DeviceInfo, "__annotations__", {})
+
+# What of a Pulse is remembered with the entry, so that its entities are
+# there when Home Assistant starts while the bridge does not answer.
+NODE_IDENTITY = ("node_id", "eui", "model", "product_model", "version")
 
 
 def battery_percent(volts: float | None) -> int | None:
@@ -55,8 +60,9 @@ class BridgeData:
     # last report that was.
     metrics: dict[int, dict[str, Any]] = field(default_factory=dict)
     # When this poll's answers arrived: the bridge gives ages and uptimes
-    # in milliseconds relative to that moment.
-    fetched_at: datetime = field(default_factory=dt_util.utcnow)
+    # in milliseconds relative to that moment. None while the bridge has not
+    # answered since Home Assistant started (see use_last_known).
+    fetched_at: datetime | None = field(default_factory=dt_util.utcnow)
 
 
 class TibberBridgeCoordinator(DataUpdateCoordinator[BridgeData]):
@@ -66,6 +72,9 @@ class TibberBridgeCoordinator(DataUpdateCoordinator[BridgeData]):
         # The registry id of the bridge device, once it is registered:
         # what a Pulse device points at as its way in.
         self.bridge_device_id: str | None = None
+        # Whether the bridge has been asked for its MAC since this start -
+        # see _adopt_mac.
+        self._mac_asked = False
         self.client = TibberBridgeClient(
             async_get_clientsession(hass),
             entry.data[CONF_HOST],
@@ -75,6 +84,7 @@ class TibberBridgeCoordinator(DataUpdateCoordinator[BridgeData]):
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=entry,
             name=f"{DOMAIN} {self.client.host}",
             update_interval=timedelta(
                 seconds=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
@@ -85,6 +95,14 @@ class TibberBridgeCoordinator(DataUpdateCoordinator[BridgeData]):
     def offline_after(self) -> int:
         return self.entry.options.get(CONF_OFFLINE_AFTER, DEFAULT_OFFLINE_AFTER)
 
+    @property
+    def auth_failed(self) -> bool:
+        """The bridge answered the last poll, and refused the credentials.
+        Home Assistant stops polling then, until they are entered again."""
+        return not self.last_update_success and isinstance(
+            self.last_exception, ConfigEntryAuthFailed
+        )
+
     async def _async_update_data(self) -> BridgeData:
         try:
             status = await self.client.async_status()
@@ -93,6 +111,10 @@ class TibberBridgeCoordinator(DataUpdateCoordinator[BridgeData]):
             raise ConfigEntryAuthFailed from err
         except TibberBridgeError as err:
             raise UpdateFailed(str(err)) from err
+        # Before the metrics are asked for: the ages in the two answers
+        # above count from here, and a slow metrics request must not make
+        # the bridge look as if it had booted later.
+        fetched_at = dt_util.utcnow()
 
         previous = self.data.metrics if self.data else {}
         metrics: dict[int, dict[str, Any]] = {}
@@ -108,7 +130,60 @@ class TibberBridgeCoordinator(DataUpdateCoordinator[BridgeData]):
                 _LOGGER.debug("Metrics of node %s not read: %s", node_id, err)
                 if node_id in previous:
                     metrics[node_id] = previous[node_id]
-        return BridgeData(status=status, nodes=by_id, metrics=metrics)
+        data = BridgeData(status=status, nodes=by_id, metrics=metrics, fetched_at=fetched_at)
+        self._remember_nodes(by_id)
+        self._sync_devices(data)
+        await self._adopt_mac()
+        return data
+
+    # ---- what is kept for a start without the bridge
+
+    def known_nodes(self) -> dict[int, dict[str, Any]]:
+        """The Pulses the bridge had when it last answered."""
+        nodes: dict[int, dict[str, Any]] = {}
+        for node in self.entry.data.get(CONF_NODES) or []:
+            if isinstance(node, dict) and isinstance(node.get("node_id"), int):
+                nodes[node["node_id"]] = dict(node)
+        return nodes
+
+    def use_last_known(self) -> None:
+        """Until the bridge has answered once: no status, and the Pulses it
+        had when it last did. The entities are set up from that, so Status
+        and Online can say that the bridge does not answer - which a setup
+        that waits for the bridge never could."""
+        if self.data is None:
+            self.data = BridgeData(status={}, nodes=self.known_nodes(), metrics={}, fetched_at=None)
+
+    def _remember_nodes(self, nodes: dict[int, dict[str, Any]]) -> None:
+        known = [
+            {key: node[key] for key in NODE_IDENTITY if node.get(key) is not None}
+            for _, node in sorted(nodes.items())
+        ]
+        # An empty list is not taken for "no Pulse any more": one bad
+        # answer must not take the entities away at the next start.
+        if known and known != (self.entry.data.get(CONF_NODES) or []):
+            self.hass.config_entries.async_update_entry(
+                self.entry, data={**self.entry.data, CONF_NODES: known}
+            )
+
+    async def _adopt_mac(self) -> None:
+        """An entry set up while the bridge's parameter list could not be
+        read is known by its address instead of its MAC. Discovery and
+        Reconfigure both go by the MAC, so it is asked for again here, once
+        per start, and taken as soon as the bridge gives it."""
+        if self._mac_asked or is_mac(self.entry.unique_id):
+            return
+        self._mac_asked = True
+        try:
+            mac = (await self.client.async_identity()).get("mac") or ""
+        except TibberBridgeError:
+            return
+        if not is_mac(mac):
+            return
+        for other in self.hass.config_entries.async_entries(DOMAIN):
+            if other.entry_id != self.entry.entry_id and other.unique_id == mac:
+                return
+        self.hass.config_entries.async_update_entry(self.entry, unique_id=mac)
 
     # ---- devices
 
@@ -120,25 +195,48 @@ class TibberBridgeCoordinator(DataUpdateCoordinator[BridgeData]):
         )
         self.bridge_device_id = device.id
 
-    @property
-    def bridge_device(self) -> DeviceInfo:
-        status = self.data.status if self.data else {}
+    @staticmethod
+    def _bridge_versions(status: dict[str, Any]) -> str | None:
         firmware = status.get("firmware") or {}
         versions = [
             f"{label} {firmware[key]}"
             for key, label in (("esp", "ESP"), ("efr", "EFR"))
             if firmware.get(key)
         ]
+        return " · ".join(versions) or None
+
+    def _sync_devices(self, data: BridgeData) -> None:
+        """A device's firmware version is written when its first entity is
+        added and not again; an update of the bridge or of a Pulse would
+        show the old one until the entry is reloaded."""
+        registry = dr.async_get(self.hass)
+        if self.bridge_device_id and (device := registry.async_get(self.bridge_device_id)):
+            version = self._bridge_versions(data.status)
+            if version and device.sw_version != version:
+                registry.async_update_device(device.id, sw_version=version)
+        for node in data.nodes.values():
+            eui, version = node.get("eui"), node.get("version")
+            if not eui or not version:
+                continue
+            device = registry.async_get_device(identifiers={(DOMAIN, eui)})
+            if device and device.sw_version != version:
+                registry.async_update_device(device.id, sw_version=version)
+
+    @property
+    def bridge_device(self) -> DeviceInfo:
+        status = self.data.status if self.data else {}
         mac = self.entry.unique_id or ""
         info = DeviceInfo(
             identifiers={(DOMAIN, self.entry.entry_id)},
             name=self.entry.title,
             manufacturer=MANUFACTURER,
             model=MODEL_BRIDGE,
-            sw_version=" · ".join(versions) or None,
             configuration_url=self.client.base_url,
         )
-        if len(mac) == 12:
+        # Left out rather than emptied while the bridge has not answered.
+        if version := self._bridge_versions(status):
+            info["sw_version"] = version
+        if is_mac(mac):
             info["connections"] = {(CONNECTION_NETWORK_MAC, format_mac(mac))}
         return info
 

@@ -7,10 +7,10 @@ blueprint:
 
     **🔔 Live alerts - once per change**
     - One message when the status leaves "All fine" and stays that way for a hold time (5 minutes unless set otherwise), so a short Wi-Fi hiccup or a reboot of the bridge says nothing
-    - One message when it is fine again - and only if the problem lasted long enough to have been reported
+    - One message when it is fine again - and only if the problem was reported: whatever states it went through on the way
     - Never right after a restart, and nothing in between: a problem that stays is reported once
     - On the phone and in the notification bell, "fine again" replaces the problem message rather than standing beside it
-    - A time window keeps it quiet at night
+    - A time window keeps it quiet at night; what it held back - a problem still standing, a "fine again" - is said when it opens
 
     **📋 Daily report - off unless switched on**
     - At a time of day: the status of every bridge, and for every Pulse its battery, voltage, temperature and radio link
@@ -36,7 +36,7 @@ blueprint:
 
     - `{{ bridge }}` - the bridge's name
     - `{{ status }}` - what the Status sensor says, in your language: "Battery low", "Bridge not answering", "All fine"
-    - `{{ status_key }}` - the same as a key: `ok`, `bridge_offline`, `cloud_offline`, `pulse_disconnected`, `no_meter_data`, `battery_critical`, `wifi_critical`, `radio_critical`, `battery_low`, `wifi_weak`, `radio_weak`, `updating`
+    - `{{ status_key }}` - the same as a key: `ok`, `bridge_offline`, `auth_failed`, `cloud_offline`, `pulse_disconnected`, `no_meter_data`, `battery_critical`, `wifi_critical`, `radio_critical`, `battery_low`, `wifi_weak`, `radio_weak`, `updating`
     - `{{ was_key }}` - the key of the state before this one; in a "fine again" message, the problem that is over
     - `{{ level }}` - `ok`, `warn` or `bad`
     - `{{ pulse }}` - the Pulse it is about, where it is about one: "Tibber Pulse IR 1"
@@ -48,10 +48,14 @@ blueprint:
     **The daily report** has:
 
     - `{{ bridges }}` - every bridge picked above, each a dictionary of `name`, `status`, `status_key`, `level`, `pulse`, `battery`, `signal`, `wifi_dbm` and its `pulses` as listed above
-    - `{{ problems }}` - how many of them are not fine
+    - `{{ problems }}` - how many of them are not fine, counting what "What is reported" lets through
+
+    A figure that is not known - every one of a Pulse while the bridge does not answer - is `None`.
 
     </details>
   domain: automation
+  homeassistant:
+    min_version: 2024.12.0
   author: somansch
   source_url: https://github.com/somansch/tibberbridge/blob/main/custom_components/tibberbridge/blueprints/automation/tibberbridge/status_alerts.yaml
   input:
@@ -102,8 +106,9 @@ blueprint:
         recovery_enabled:
           name: Say when it is fine again
           description: >-
-            Sent only when the problem lasted longer than the hold time - that
-            is, when it was reported in the first place.
+            Sent only when the problem was reported in the first place: one
+            of the states it went through lasted the hold time, and is among
+            those reported below.
           default: true
           selector:
             boolean: {}
@@ -112,7 +117,9 @@ blueprint:
           description: >-
             Live alerts are only sent between this time and the one below. Leave
             both at 00:00:00 to allow them around the clock. A window that ends
-            before it starts, e.g. 22:00 to 06:00, spans midnight.
+            before it starts, e.g. 22:00 to 06:00, spans midnight. What falls
+            outside is not lost: a problem that is still there when the window
+            opens is reported then, and so is a "fine again".
           default: "00:00:00"
           selector:
             time: {}
@@ -129,10 +136,11 @@ blueprint:
         levels:
           name: Levels
           description: >-
-            A problem is the bridge not answering, no connection to Tibber, a
-            Pulse not connected, or a battery, the Wi-Fi or a radio link below
-            its critical threshold. A warning is one of those three below its
-            weak or low threshold, or a firmware update running. The
+            A problem is the bridge not answering or refusing its
+            credentials, no connection to Tibber, a Pulse not connected or
+            getting no data from the meter, or a battery, the Wi-Fi or a radio
+            link below its critical threshold. A warning is one of those three
+            below its weak or low threshold, or a firmware update running. The
             thresholds are the integration's options.
           default: warn
           selector:
@@ -152,6 +160,7 @@ blueprint:
             that the bridge is busy for a few minutes.
           default:
             - bridge_offline
+            - auth_failed
             - cloud_offline
             - pulse_disconnected
             - no_meter_data
@@ -166,6 +175,8 @@ blueprint:
               options:
                 - label: Bridge not answering
                   value: bridge_offline
+                - label: Credentials refused
+                  value: auth_failed
                 - label: No connection to Tibber
                   value: cloud_offline
                 - label: Pulse not connected
@@ -248,7 +259,7 @@ blueprint:
             one's `pulses` yourself and lay the lines out however you like.
           default: |-
             {% for b in bridges %}{{ b.name }}: {{ b.status }}
-            {% for p in b.pulses %}{{ p.name }}: {{ p.battery }} % ({{ p.voltage }} V), {{ p.radio_dbm }} dBm, {{ p.temperature }} {{ p.temperature_unit }}
+            {% for p in b.pulses %}{{ p.name }}: {{ [(p.battery ~ ' %' ~ ((' (' ~ p.voltage ~ ' V)') if p.voltage is not none else '')) if p.battery is not none else '', (p.radio_dbm ~ ' dBm') if p.radio_dbm is not none else '', (p.temperature ~ ' ' ~ p.temperature_unit) if p.temperature is not none else ''] | select | join(', ') or 'no figures' }}
             {% endfor %}{% endfor %}
           selector:
             template: {}
@@ -344,6 +355,11 @@ triggers:
       - unavailable
       - unknown
     id: fine
+  # The time window opens: what it held back is said now.
+  - trigger: time
+    at: !input live_from
+    id: window
+    enabled: !input live_enabled
   - trigger: time
     at: !input daily_time
     id: daily
@@ -365,37 +381,52 @@ variables:
 
   # Started by a trigger of its own, or from elsewhere with automation.trigger:
   # that counts as asking for the report.
-  kind: "{{ trigger.id | default('daily', true) }}"
-  is_live: "{{ kind != 'daily' }}"
-  is_fine: "{{ kind == 'fine' }}"
-  sensor: "{{ trigger.entity_id if is_live else '' }}"
+  trigger_kind: "{{ trigger.id | default('daily', true) }}"
+  hold_s: "{{ (in_hold | float(0)) * 60 }}"
+  # The states the Status sensor calls a problem; every other one but "ok"
+  # is a warning.
+  bad_states:
+    - bridge_offline
+    - auth_failed
+    - cloud_offline
+    - pulse_disconnected
+    - no_meter_data
+    - battery_critical
+    - wifi_critical
+    - radio_critical
 
   # --- every bridge picked, with its Pulses -------------------------------
   # A Pulse's device hangs off the bridge's ("via device"); that is how the
   # two belong together. Each figure is read off the entity of that kind on
   # the device, so a renamed entity is found all the same - sensors only:
   # the thresholds on the bridge are number entities of the same class.
+  # A figure that is not there - every one of a Pulse while the bridge does
+  # not answer - is none; the others are whole numbers, the voltage to two
+  # places.
   bridges: >-
     {%- set ns = namespace(rows=[]) -%}
     {%- for s in in_sensors -%}
     {%- set dev = device_id(s) -%}
-    {%- set bname = device_attr(dev, 'name_by_user') or device_attr(dev, 'name') or s -%}
+    {#- device_attr() raises without a device; an entity that has none is named by its id. -#}
+    {%- set bname = ((device_attr(dev, 'name_by_user') or device_attr(dev, 'name')) if dev else none) or s -%}
     {%- set wifi = namespace(v=none) -%}
-    {%- for e in device_entities(dev) if e.startswith('sensor.') and state_attr(e, 'device_class') == 'signal_strength' -%}
-    {%- set wifi.v = states(e) | float(none) -%}
+    {%- for e in (device_entities(dev) if dev else []) if e.startswith('sensor.') and state_attr(e, 'device_class') == 'signal_strength' -%}
+    {%- set v = states(e) | float(none) -%}
+    {%- set wifi.v = (v | round(0) | int) if v is not none else none -%}
     {%- endfor -%}
     {%- set ps = namespace(rows=[], seen=[]) -%}
     {%- for e in integration_entities('tibberbridge') -%}
     {%- set d = device_id(e) -%}
-    {%- if d and d != dev and d not in ps.seen and device_attr(d, 'via_device_id') == dev -%}
+    {%- if dev and d and d != dev and d not in ps.seen and device_attr(d, 'via_device_id') == dev -%}
     {%- set ps.seen = ps.seen + [d] -%}
     {%- set p = namespace(battery=none, voltage=none, temperature=none, unit='', radio=none, connected=none, usb=none) -%}
     {%- for pe in device_entities(d) if pe.split('.')[0] in ['sensor', 'binary_sensor'] -%}
     {%- set dc = state_attr(pe, 'device_class') -%}
-    {%- if dc == 'battery' -%}{%- set p.battery = states(pe) | float(none) -%}
-    {%- elif dc == 'voltage' -%}{%- set p.voltage = states(pe) | float(none) -%}
-    {%- elif dc == 'temperature' -%}{%- set p.temperature = states(pe) | float(none) -%}{%- set p.unit = state_attr(pe, 'unit_of_measurement') or '' -%}
-    {%- elif dc == 'signal_strength' -%}{%- set p.radio = states(pe) | float(none) -%}
+    {%- set v = states(pe) | float(none) -%}
+    {%- if dc == 'battery' -%}{%- set p.battery = (v | round(0) | int) if v is not none else none -%}
+    {%- elif dc == 'voltage' -%}{%- set p.voltage = (v | round(2)) if v is not none else none -%}
+    {%- elif dc == 'temperature' -%}{%- set p.temperature = (v | round(0) | int) if v is not none else none -%}{%- set p.unit = state_attr(pe, 'unit_of_measurement') or '' -%}
+    {%- elif dc == 'signal_strength' -%}{%- set p.radio = (v | round(0) | int) if v is not none else none -%}
     {%- elif dc == 'connectivity' -%}{%- set p.connected = is_state(pe, 'on') -%}
     {%- elif dc == 'plug' -%}{%- set p.usb = is_state(pe, 'on') -%}
     {%- endif -%}
@@ -412,6 +443,7 @@ variables:
         }] -%}
     {%- endif -%}
     {%- endfor -%}
+    {%- set episode = state_attr(s, 'episode') -%}
     {%- set ns.rows = ns.rows + [{
           'sensor': s,
           'name': bname,
@@ -422,123 +454,216 @@ variables:
           'battery': state_attr(s, 'battery'),
           'signal': state_attr(s, 'signal'),
           'wifi_dbm': wifi.v,
+          'changed': as_timestamp(states[s].last_changed, none) if states[s] is not none else none,
+          'episode': episode if (episode is sequence and episode is not string and episode is not mapping) else [],
           'pulses': ps.rows | sort(attribute='name')
         }] -%}
     {%- endfor -%}
     {{ ns.rows }}
-  problems: "{{ bridges | rejectattr('status_key', 'eq', 'ok') | list | count }}"
+  # How many bridges are not fine - of those "What is reported" lets
+  # through. A sensor that says nothing at all always counts.
+  problems: >-
+    {%- set ns = namespace(n=0) -%}
+    {%- for b in bridges if b.status_key != 'ok' -%}
+    {%- if b.status_key in ['unavailable', 'unknown']
+          or ((not in_states or b.status_key in in_states)
+              and (in_levels == 'warn' or b.status_key in bad_states)) -%}
+    {%- set ns.n = ns.n + 1 -%}
+    {%- endif -%}
+    {%- endfor -%}
+    {{ ns.n }}
 
-  # --- the live alert ------------------------------------------------------
-  this_bridge: >-
-    {%- set m = bridges | selectattr('sensor', 'eq', sensor) | list if is_live else [] -%}
-    {{ m[0] if m else {} }}
-  bridge: "{{ this_bridge.name | default('', true) }}"
-  status: "{{ this_bridge.status | default('', true) }}"
-  status_key: "{{ trigger.to_state.state if is_live else '' }}"
-  was_key: "{{ trigger.from_state.state if is_live else '' }}"
-  level: "{{ trigger.to_state.attributes.level | default('', true) if is_live else '' }}"
-  was_level: "{{ trigger.from_state.attributes.level | default('', true) if is_live else '' }}"
-  pulse: "{{ trigger.to_state.attributes.pulse | default('', true) if is_live else '' }}"
-  battery: "{{ trigger.to_state.attributes.battery | default(none, true) if is_live else none }}"
-  signal: "{{ trigger.to_state.attributes.signal | default(none, true) if is_live else none }}"
-  wifi_dbm: "{{ this_bridge.wifi_dbm | default(none, true) }}"
-  pulses: "{{ this_bridge.pulses | default([], true) }}"
-
-  # --- whether this run has anything to say --------------------------------
-  in_window: >-
+  # --- what this run has to say --------------------------------------------
+  # A list, one entry per message: a live alert or its "fine again" for the
+  # bridge that changed, the daily report - or, when the time window opens,
+  # everything the window held back.
+  #
+  # Whether a problem was reported is read from the Status sensor's
+  # `episode`: every state the problem went through, with its start and end.
+  # It was reported when one of them passed "What is reported", lasted the
+  # hold time, and the window was open at some moment from then to its end.
+  # The last state before "ok" alone does not tell: two hours of "Bridge not
+  # answering" may end in a minute of "Pulse not connected".
+  events: >-
     {%- set f = in_live_from -%}
     {%- set t = in_live_to -%}
-    {%- if f == t -%}{{ true }}
+    {%- set now_ts = as_timestamp(now()) -%}
+    {%- macro passes(state) -%}
+    {{- 1 if ((not in_states or state in in_states) and (in_levels == 'warn' or state in bad_states)) else 0 -}}
+    {%- endmacro -%}
+    {%- macro inwin(ts) -%}
+    {%- if f == t -%}1
     {%- else -%}
-    {%- set n = now().strftime('%H:%M:%S') -%}
-    {{ (f <= n < t) if f < t else (n >= f or n < t) }}
+    {%- set n = ts | timestamp_custom('%H:%M:%S', true) -%}
+    {{- 1 if ((f <= n < t) if f < t else (n >= f or n < t)) else 0 -}}
     {%- endif -%}
-  passes_now: >-
-    {{ (not in_states or status_key in in_states)
-       and (in_levels == 'warn' or level == 'bad') }}
-  passes_was: >-
-    {{ (not in_states or was_key in in_states)
-       and (in_levels == 'warn' or was_level == 'bad') }}
-  # "Fine again" answers an alert, so it needs the problem to have lasted
-  # the hold time - a shorter one was never reported.
-  lasted: >-
-    {{ is_fine and (as_timestamp(now()) - as_timestamp(trigger.from_state.last_changed))
-       >= (in_hold | float(0)) * 60 }}
-
-  # --- the finished text ---------------------------------------------------
-  alert_title_text: !input alert_title
-  alert_message_text: !input alert_message
-  recovery_title_text: !input recovery_title
-  recovery_message_text: !input recovery_message
-  daily_title_text: !input daily_title
-  daily_message_text: !input daily_message
-  notify_title: >-
-    {{ alert_title_text if kind == 'problem'
-       else (recovery_title_text if is_fine else daily_title_text) }}
-  notify_message: >-
-    {{ alert_message_text if kind == 'problem'
-       else (recovery_message_text if is_fine else daily_message_text) }}
-  # One tag per bridge: "fine again" replaces the alert on the phone and in
-  # the bell, and the daily report keeps a place of its own.
-  notify_tag: "{{ ('tibberbridge_' ~ (sensor | slugify)) if is_live else 'tibberbridge_report' }}"
+    {%- endmacro -%}
+    {#- Whether the window was open at any moment from a to b. -#}
+    {%- macro met(a, b) -%}
+    {%- if b <= a -%}0
+    {%- elif f == t or b - a >= 86400 or inwin(a) | int == 1 -%}1
+    {%- else -%}
+    {%- set d = a | timestamp_local | as_datetime -%}
+    {%- set opens = as_timestamp(d.replace(hour=f[0:2] | int, minute=f[3:5] | int, second=f[6:8] | int, microsecond=0)) -%}
+    {%- set opens = opens + (86400 if opens < a else 0) -%}
+    {{- 1 if opens < b else 0 -}}
+    {%- endif -%}
+    {%- endmacro -%}
+    {%- macro reported(spells, until) -%}
+    {%- set hit = namespace(v=0) -%}
+    {%- for s in spells if s is mapping -%}
+    {%- set a = as_timestamp(s.start, none) -%}
+    {%- set b = as_timestamp(s.end, none) if s.end else until -%}
+    {%- if a is not none and b is not none and passes(s.state) | int == 1 and met(a + hold_s, b) | int == 1 -%}
+    {%- set hit.v = 1 -%}
+    {%- endif -%}
+    {%- endfor -%}
+    {{- hit.v -}}
+    {%- endmacro -%}
+    {%- set out = namespace(rows=[]) -%}
+    {%- if trigger_kind == 'problem' -%}
+      {%- if in_live_enabled and passes(trigger.to_state.state) | int == 1 and inwin(now_ts) | int == 1 -%}
+      {%- set out.rows = out.rows + [{'kind': 'problem', 'sensor': trigger.entity_id}] -%}
+      {%- endif -%}
+    {%- elif trigger_kind == 'fine' -%}
+      {%- set was = trigger.from_state -%}
+      {%- if in_live_enabled and in_recovery and was is not none and inwin(now_ts) | int == 1 -%}
+      {%- set kept = was.attributes.episode if was.attributes.episode is defined else none -%}
+      {%- set spells = kept if (kept is sequence and kept is not string and kept is not mapping)
+            else [{'state': was.state, 'start': was.last_changed.isoformat(), 'end': none}] -%}
+      {%- if reported(spells, now_ts) | int == 1 -%}
+      {%- set out.rows = out.rows + [{'kind': 'fine', 'sensor': trigger.entity_id}] -%}
+      {%- endif -%}
+      {%- endif -%}
+    {%- elif trigger_kind == 'window' -%}
+      {#- Up to a minute ago: this opening itself is not one that anything
+          was said at before. -#}
+      {%- set before = now_ts - 60 -%}
+      {%- if in_live_enabled and f != t -%}
+      {%- for b in bridges if b.changed is not none -%}
+      {%- if b.status_key not in ['ok', 'unavailable', 'unknown'] -%}
+        {%- set due = b.changed + hold_s -%}
+        {%- if due <= now_ts and passes(b.status_key) | int == 1 and met(due, before) | int == 0 -%}
+        {%- set out.rows = out.rows + [{'kind': 'problem', 'sensor': b.sensor}] -%}
+        {%- endif -%}
+      {%- elif b.status_key == 'ok' and in_recovery -%}
+        {%- if now_ts - b.changed < 86400 and met(b.changed, before) | int == 0
+              and reported(b.episode, b.changed) | int == 1 -%}
+        {%- set out.rows = out.rows + [{'kind': 'fine', 'sensor': b.sensor}] -%}
+        {%- endif -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {%- endif -%}
+    {%- else -%}
+      {%- if (not in_daily_only_problems) or (problems | int(0) > 0) -%}
+      {%- set out.rows = out.rows + [{'kind': 'daily', 'sensor': ''}] -%}
+      {%- endif -%}
+    {%- endif -%}
+    {{ out.rows }}
 
 conditions:
   - condition: template
-    value_template: >-
-      {%- if kind == 'problem' -%}
-      {{ in_live_enabled and in_window and passes_now }}
-      {%- elif kind == 'fine' -%}
-      {{ in_live_enabled and in_recovery and in_window and lasted and passes_was }}
-      {%- else -%}
-      {{ (not in_daily_only_problems) or (problems | int(0) > 0) }}
-      {%- endif -%}
+    value_template: "{{ events | count > 0 }}"
 
 actions:
   - repeat:
-      for_each: !input notify_devices
+      for_each: "{{ events }}"
       sequence:
-        - action: >-
-            notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}
-          data:
-            title: "{{ notify_title }}"
-            message: "{{ notify_message }}"
-            data:
-              tag: "{{ notify_tag }}"
-  - choose:
-      - conditions: "{{ in_show_notifications }}"
-        sequence:
-          - action: persistent_notification.create
-            data:
-              title: "{{ notify_title }}"
-              message: "{{ notify_message }}"
-              notification_id: "{{ notify_tag }}"
-  - choose:
-      - conditions: "{{ in_dashboard_helper | trim != '' }}"
-        sequence:
-          - action: input_text.set_value
-            target:
-              entity_id: "{{ in_dashboard_helper }}"
-            data:
-              value: >-
-                {{ (notify_title ~ ' - ' ~ notify_message)
-                   | replace('\n', ' ')
-                   | truncate(state_attr(in_dashboard_helper, 'max') | int(255),
-                              true, '') }}
-  - choose:
-      - conditions: "{{ in_tts_engine | trim != '' }}"
-        sequence:
-          - repeat:
-              for_each: !input tts_media_players
+        # --- this message's variables ------------------------------------
+        - variables:
+            kind: "{{ repeat.item.kind }}"
+            sensor: "{{ repeat.item.sensor }}"
+            is_live: "{{ kind != 'daily' }}"
+            is_fine: "{{ kind == 'fine' }}"
+            this_bridge: >-
+              {%- set m = bridges | selectattr('sensor', 'eq', sensor) | list if is_live else [] -%}
+              {{ m[0] if m else {} }}
+            bridge: "{{ this_bridge.name | default('', true) }}"
+            status: "{{ this_bridge.status | default('', true) }}"
+            status_key: "{{ this_bridge.status_key | default('', true) }}"
+            # The state before this one: in a "fine again" message the
+            # problem that is over, in an alert what it was before.
+            was_key: >-
+              {%- set ep = this_bridge.episode | default([], true) -%}
+              {%- if is_fine -%}{{ ep[-1].state if ep else '' }}
+              {%- elif is_live -%}{{ ep[-2].state if ep | count > 1 else 'ok' }}
+              {%- else -%}{{ '' }}
+              {%- endif -%}
+            level: "{{ this_bridge.level | default('', true) }}"
+            pulse: "{{ this_bridge.pulse | default('', true) }}"
+            battery: "{{ this_bridge.battery if this_bridge.battery is defined else none }}"
+            signal: "{{ this_bridge.signal if this_bridge.signal is defined else none }}"
+            wifi_dbm: "{{ this_bridge.wifi_dbm if this_bridge.wifi_dbm is defined else none }}"
+            pulses: "{{ this_bridge.pulses | default([], true) }}"
+        # --- the finished text -------------------------------------------
+        - variables:
+            alert_title_text: !input alert_title
+            alert_message_text: !input alert_message
+            recovery_title_text: !input recovery_title
+            recovery_message_text: !input recovery_message
+            daily_title_text: !input daily_title
+            daily_message_text: !input daily_message
+        - variables:
+            notify_title: >-
+              {{ alert_title_text if kind == 'problem'
+                 else (recovery_title_text if is_fine else daily_title_text) }}
+            notify_message: >-
+              {{ alert_message_text if kind == 'problem'
+                 else (recovery_message_text if is_fine else daily_message_text) }}
+            # One tag per bridge: "fine again" replaces the alert on the phone
+            # and in the bell, and the daily report keeps a place of its own.
+            notify_tag: "{{ ('tibberbridge_' ~ (sensor | slugify)) if is_live else 'tibberbridge_report' }}"
+        - repeat:
+            for_each: !input notify_devices
+            sequence:
+              # A phone that has been removed must not keep the others, the
+              # bell and the speaker from being told: its device has no name
+              # any more, and an action that does not exist stops the run -
+              # "continue_on_error" covers a push that fails, not that.
+              - if: "{{ device_attr(repeat.item, 'name') is not none }}"
+                then:
+                  - action: >-
+                      notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}
+                    data:
+                      title: "{{ notify_title }}"
+                      message: "{{ notify_message }}"
+                      data:
+                        tag: "{{ notify_tag }}"
+                    continue_on_error: true
+        - choose:
+            - conditions: "{{ in_show_notifications }}"
               sequence:
-                - action: tts.speak
-                  target:
-                    entity_id: "{{ in_tts_engine }}"
+                - action: persistent_notification.create
                   data:
-                    media_player_entity_id: "{{ repeat.item }}"
-                    message: "{{ notify_title }}. {{ notify_message }}"
+                    title: "{{ notify_title }}"
+                    message: "{{ notify_message }}"
+                    notification_id: "{{ notify_tag }}"
+        - choose:
+            - conditions: "{{ in_dashboard_helper | trim != '' }}"
+              sequence:
+                - action: input_text.set_value
+                  target:
+                    entity_id: "{{ in_dashboard_helper }}"
+                  data:
+                    value: >-
+                      {{ ((notify_title ~ ' - ' ~ notify_message)
+                          | replace('\n', ' '))[:(state_attr(in_dashboard_helper, 'max') | int(255))] }}
                   continue_on_error: true
-                - wait_template: >-
-                    {{ is_state(repeat.item, 'idle') or is_state(repeat.item, 'off') }}
-                  timeout: "00:00:20"
-                  continue_on_timeout: true
-  - sequence: !input user_actions
+        - choose:
+            - conditions: "{{ in_tts_engine | trim != '' }}"
+              sequence:
+                - repeat:
+                    for_each: !input tts_media_players
+                    sequence:
+                      - action: tts.speak
+                        target:
+                          entity_id: "{{ in_tts_engine }}"
+                        data:
+                          media_player_entity_id: "{{ repeat.item }}"
+                          message: "{{ notify_title }}. {{ notify_message }}"
+                        continue_on_error: true
+                      - wait_template: >-
+                          {{ is_state(repeat.item, 'idle') or is_state(repeat.item, 'off') }}
+                        timeout: "00:00:20"
+                        continue_on_timeout: true
+        - sequence: !input user_actions

@@ -80,13 +80,13 @@ Tibber ships the bridge with its web server off. Once, and it stays on:
 
 ### Firmware
 
-The paths this integration reads (`/status.json`, `/nodes.json`, `/node_metrics.json`) are those of the bridge firmware of 2025 and 2026. Older firmware served `/nodes/<id>/metrics` instead; if your bridge still does, update it through the Tibber app first.
+The paths this integration reads (`/status.json`, `/nodes.json`, `/node_metrics.json` - and `/params.json` once, for the bridge's name and MAC) are those of the bridge firmware of 2025 and 2026. Older firmware served `/nodes/<id>/metrics` instead; if your bridge still does, update it through the Tibber app first.
 
 ## Changing the address or the password
 
 **Reconfigure** in the ⋮ menu of the integration's entry changes the bridge's address, the username and the password. The fields come filled in with what is stored - the password hidden, with an eye to show it - and the bridge is asked before anything is saved, so a typo is refused on the spot. An address that answers as a different bridge is refused too; set that one up as a new entry.
 
-A bridge that gets another address from the router does not need any of this. It announces itself on the network, Home Assistant finds it at the new address, and the entry takes the address over and reconnects.
+A bridge that gets another address from the router does not need any of this. It announces itself on the network, Home Assistant finds it at the new address, and the entry takes the address over and reconnects. That goes for an entry set up with an IP address; a name you typed in - the bridge's own `.local` name, or one from your router - is left as it is, since it leads to the bridge wherever that is.
 
 Finding the bridge, at setup and after a move, needs Home Assistant's network discovery (zeroconf, part of the default configuration) and the bridge in the same network as Home Assistant. Without it, enter the address by hand.
 
@@ -98,7 +98,7 @@ Finding the bridge, at setup and after a move, needs Home Assistant's network di
 
 | Option | Default | What it does |
 |---|---|---|
-| Polling interval | 60 s | How often the bridge is asked. Three small requests per poll. |
+| Polling interval | 60 s | How often the bridge is asked: two small requests per poll, and one more for every Pulse. A new interval is in force at once. |
 | Wi-Fi weak below | -70 dBm | The Status sensor reads `wifi_weak` and the card shows the bridge's Wi-Fi in the warning colour below this. |
 | Wi-Fi critical below | -80 dBm | The Status sensor reads `wifi_critical` and the card shows the bridge's Wi-Fi in the problem colour below this. |
 
@@ -107,27 +107,34 @@ Finding the bridge, at setup and after a move, needs Home Assistant's network di
 | Option | Default | What it does |
 |---|---|---|
 | Counts as disconnected after | 120 s | A Pulse that has not delivered a packet for this long is shown as disconnected. |
-| Battery low below | 40 % | The Status sensor reads `battery_low` while a Pulse on batteries is below this. 40 % is 2.9 V on the straight line above. |
+| Battery low below | 40 % | The Status sensor reads `battery_low` while a Pulse on batteries is below this. 40 % is 2.9 V on the straight line the [Battery sensor](#created-entities) is worked out on. |
 | Battery critical below | 20 % | The Status sensor reads `battery_critical` while a Pulse on batteries is below this. 20 % is 2.7 V; every 10 % is 0.1 V. |
 | Radio signal weak below | -90 dBm | The Status sensor reads `radio_weak` and the card shows a Pulse's radio link in the warning colour below this. The 868 MHz link carries much further than Wi-Fi at the same figure. |
 | Radio signal critical below | -100 dBm | The Status sensor reads `radio_critical` and the card shows a Pulse's radio link in the problem colour below this. |
 
 All but the polling interval are also number entities, on the device they are about - the Wi-Fi thresholds on the bridge, the rest on every Pulse: an automation or a dashboard can change them, and either way the same option is set, taken over at once without reloading the entry. Whether a Pulse is connected is the Connected sensor's word everywhere, on the card too.
 
+Two rules hold for the thresholds:
+
+- **Weak above critical.** A weak or low threshold has to lie above its critical one - the dialog and the number entities refuse the other way round, in which the weak state could never occur.
+- **Not back and forth at the threshold.** A battery, the Wi-Fi or a radio link that has fallen below a threshold counts as above it again only once it is a little higher: 3 dB for a signal, 2 % for a battery. A signal at the threshold itself would otherwise change the status with every poll. The card colours by the same rule.
+
 ## Created entities
 
-The integration adds two kinds of device: the bridge, and one per Pulse paired to it. The entities are named in your Home Assistant's language.
+The integration adds two kinds of device: the bridge, and one per Pulse paired to it. A Pulse paired later gets its device and entities with the next poll. The entities are named in your Home Assistant's language.
+
+The Pulses are remembered with the entry, so every entity is there when Home Assistant starts while the bridge does not answer: Status and Online say so, the others are unavailable until it is back.
 
 **The bridge**
 
 | Entity | What it is |
 |---|---|
-| Status | What the card's status pill says, as an entity: `ok` while all is well, else the first thing wrong - `bridge_offline`, `cloud_offline`, `pulse_disconnected`, `no_meter_data` (a connected Pulse whose last report counted no valid reading from the meter - the reading head is off the meter's optical port, or the Pulse is still looking for it), then whatever is critical (`battery_critical`, `wifi_critical`, `radio_critical`) before whatever is only weak (`battery_low`, `wifi_weak`, `radio_weak`), and last `updating`. `level` reads `ok`, `warn` or `bad`; `pulse`, `battery` and `signal` name the Pulse, its charge and the signal in dBm where it is about one. Stays available while the bridge does not answer. See [Automation example](#use-in-your-own-automations). |
-| Online | On while the bridge answers. The one entity that stays available when it does not. |
-| Cloud connection | The bridge's MQTT link to Tibber, through which readings reach the app and the official integration. |
+| Status | What the card's status pill says, as an entity: `ok` while all is well, else the first thing wrong - `bridge_offline`, `auth_failed` (the bridge answers and refuses the username or the password; Home Assistant asks for them again), `cloud_offline`, `pulse_disconnected`, `no_meter_data` (a connected Pulse whose last report counted no valid reading from the meter - the reading head is off the meter's optical port, or the Pulse is still looking for it), then whatever is critical (`battery_critical`, `wifi_critical`, `radio_critical`) before whatever is only weak (`battery_low`, `wifi_weak`, `radio_weak`), and last `updating`. `level` reads `ok`, `warn` or `bad`; `pulse`, `battery` and `signal` name the Pulse, its charge and the signal in dBm where it is about one. `problem_since` is the moment the status left `ok`, and `episode` lists the states it has gone through since - or, back on `ok`, those of the last problem - each with its `start` and `end`; `levels` names what is weak (`warn`) or critical (`bad`) right now, per link and per battery. Stays available while the bridge does not answer. See [Automation example](#use-in-your-own-automations). |
+| Online | On while the bridge answers - also while it answers by refusing the credentials, which Status then says. Stays available when it does not answer. The address it is asked at is the attribute `host`. |
+| Cloud connection | The bridge's MQTT link to Tibber, through which readings reach the app and the official integration. The bridge's `pairing_status` is an attribute. |
 | Firmware | Up to date, or an update is being installed. The installed ESP and EFR versions are attributes. |
 | Wi-Fi signal | In dBm, with whether the bridge is on the Wi-Fi, the SSID, the IP and the access point as attributes. |
-| Last boot | When the bridge last started. |
+| Last boot | When the bridge last started. Worked out from its uptime, and held still: it changes when the bridge boots, not with every poll or restart of Home Assistant. |
 | Wi-Fi weak below, Wi-Fi critical below | The bridge's two [options](#options) as configuration entities: the same settings as the options dialog, taken over at once. The Status sensor and every card go by them. |
 
 **Every Pulse**
@@ -135,13 +142,13 @@ The integration adds two kinds of device: the bridge, and one per Pulse paired t
 | Entity | What it is |
 |---|---|
 | Battery | An estimate: a straight line from 2.5 V (empty) to 3.5 V (full), percent = (voltage - 2.5 V) / (3.5 V - 2.5 V) x 100, rounded and held between 0 and 100 - 3.47 V reads 97 %, 2.9 V reads 40 %. The attributes `voltage`, `empty_at` and `full_at` carry what it is worked out from. Neither cell type discharges in a straight line: the lithium cells Tibber recommends start at about 3.6 V and stay at 100 % for a while, hold their voltage for most of their life and fall off near the end; alkaline cells sink steadily. Treat it as a rough gauge, and the voltage as the measurement. |
-| Battery voltage | The measurement. The Pulse IR runs on two AA cells. Tibber recommends lithium cells: about 3.6 V fresh, holding their voltage for most of their life and falling off near the end; the Pulse CT's spec names 2.5 V as its lowest. Reported by the Pulse every five minutes at the most, often less often. |
+| Battery voltage | The measurement. The Pulse IR runs on two AA cells. Tibber recommends lithium cells: about 3.6 V fresh, holding their voltage for most of their life and falling off near the end; the Pulse CT's spec names 2.5 V as its lowest. Reported by the Pulse every five minutes at the most, often less often; `reported_at` says when, and `usb_power` whether it ran on USB then. |
 | USB power | On while the Pulse is powered over USB instead of its batteries. |
 | Temperature | Inside the Pulse. |
-| Radio signal | How the bridge hears the Pulse over the 868 MHz link, with the link quality, the packet delivery ratio and how the Pulse hears the bridge as attributes. |
+| Radio signal | How the bridge hears the Pulse over the 868 MHz link, with the link quality, the packet delivery ratio, the bridge's own averages of signal and quality, and how the Pulse hears the bridge as attributes. |
 | Connected | On while the Pulse has delivered a packet within the configured time. The seconds since its last packet, the meter-reading counters, whether it is paired, how it reads the meter and how many messages it sent are attributes. |
 | Firmware | Up to date, or the bridge is passing an update to the Pulse. The installed version and the bridge's own word for it are attributes. |
-| Last boot | When the Pulse last started. |
+| Last boot | When the Pulse last started - held still like the bridge's. |
 | Battery changed | The day the Pulse's batteries were last changed - nothing on the bridge knows it, so it is yours to set, and it is kept across restarts. The card's battery graph starts on it. |
 | Disconnected after, Battery low below, Battery critical below, Radio signal weak below, Radio signal critical below | The Pulse's [options](#options) as configuration entities: the same settings as the options dialog, taken over at once. One value for the bridge, so with several Pulses each one's entity shows and sets that same value. The Connected and Status sensors and every card go by them. |
 
@@ -159,10 +166,10 @@ A ready-to-use automation [blueprint](custom_components/tibberbridge/blueprints/
 
 The button imports the blueprint straight from GitHub instead. With the integration installed you do not need it: its copy lands in `config/blueprints/automation/somansch/`, shows up a second time in the list, and is not kept up to date by the integration.
 
-- **Live alerts, once per change.** One message when the status leaves "All fine" and stays that way for a hold time - five minutes unless set otherwise, so a short Wi-Fi hiccup or a reboot of the bridge says nothing - and one when it is fine again, only if the problem lasted long enough to have been reported. Never right after a restart. A time window keeps it quiet at night.
+- **Live alerts, once per change.** One message when the status leaves "All fine" and stays that way for a hold time - five minutes unless set otherwise, so a short Wi-Fi hiccup or a reboot of the bridge says nothing - and one when it is fine again, only if the problem was reported - whatever states it went through on the way. Never right after a restart. A time window keeps it quiet at night; a problem still standing when the window opens is reported then, and so is a "fine again" that fell outside it.
 - **"Fine again" replaces the alert** on the phone and in the notification bell, rather than standing beside it.
 - **What is reported:** problems only, or warnings too - a low battery, a weak Wi-Fi or radio signal, a firmware update - and each state can be left out on its own. A weak signal and an update are left out until you add them: a signal near its threshold comes and goes. The thresholds are the integration's own, the same the Status sensor and the card go by.
-- **Daily report**, off unless switched on: at a time of day, the status of every bridge and, for every Pulse, its battery, voltage, temperature and radio link - only while something is wrong, unless you want it every day.
+- **Daily report**, off unless switched on: at a time of day, the status of every bridge and, for every Pulse, its battery, voltage, temperature and radio link - only while something is wrong that "What is reported" lets through, unless you want it every day.
 - **Notify anywhere**: push via the Companion App, the notification bell and a dashboard helper, text-to-speech, and anything else with the normal action editor.
 - **Customizable text.** `{{ status }}` is what the sensor says in your language; the daily report loops over `bridges` and their `pulses` itself.
 
@@ -170,7 +177,7 @@ The button imports the blueprint straight from GitHub instead. With the integrat
 
 ### Use in your own automations
 
-A notification when something is wrong for five minutes, and one when it is fine again - what the blueprint does, by hand. The message is the Status sensor's state in your language, with the Pulse's charge where the battery is the matter:
+A notification when something is wrong for five minutes, and one when it is fine again - the core of what the blueprint does, by hand. "Fine again" is only sent when the status had been off `ok` for those five minutes, which `problem_since` tells; a single failed poll says nothing. The message is the Status sensor's state in your language, with the Pulse's charge where the battery is the matter:
 
 ```yaml
 alias: Tibber Bridge status
@@ -191,6 +198,11 @@ triggers:
       - unavailable
       - unknown
     id: fine
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.id == 'problem' or
+         as_timestamp(now()) - as_timestamp(trigger.from_state.attributes.problem_since, as_timestamp(now())) >= 300 }}
 actions:
   - action: notify.mobile_app_phone
     data:
@@ -203,10 +215,9 @@ actions:
 mode: queued
 ```
 
-Replace `notify.mobile_app_phone` with your own notify action. To leave out the warnings - a low battery, an update running - and hear only of real problems, add this between triggers and actions:
+Replace `notify.mobile_app_phone` with your own notify action. To leave out the warnings - a low battery, an update running - and hear only of real problems, add this to the conditions:
 
 ```yaml
-conditions:
   - or:
       - condition: trigger
         id: fine

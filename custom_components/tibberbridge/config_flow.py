@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ipaddress import ip_address
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -19,6 +20,7 @@ from .api import (
     TibberBridgeClient,
     TibberBridgeConnectionError,
     TibberBridgeError,
+    is_mac,
     normalize_host,
 )
 from .const import (
@@ -40,6 +42,7 @@ from .const import (
     MIN_OFFLINE_AFTER,
     MIN_SCAN_INTERVAL,
     SIGNAL_THRESHOLDS,
+    thresholds_in_order,
 )
 from .discovery import async_find_bridges, mac_suffix
 
@@ -49,6 +52,14 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 PASSWORD = selector({"text": {"type": "password"}})
+
+
+def _is_ip(host: str | None) -> bool:
+    try:
+        ip_address(host or "")
+    except ValueError:
+        return False
+    return True
 
 
 def _seconds(minimum: int, maximum: int):
@@ -209,13 +220,19 @@ class TibberBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
         if not suffix:
             return self.async_abort(reason="not_tibber_bridge")
         for entry in self._async_current_entries(include_ignore=False):
-            if (entry.unique_id or "").lower().endswith(suffix):
-                if entry.data.get(CONF_HOST) != host:
+            known = entry.unique_id or ""
+            stored = entry.data.get(CONF_HOST)
+            # An entry set up while the bridge would not give its MAC is
+            # known by its address; at that address it is this bridge.
+            if not is_mac(known) and stored == host:
+                return self.async_abort(reason="already_configured")
+            if is_mac(known) and known.lower().endswith(suffix):
+                # Only an IP address follows the bridge. A name somebody
+                # typed - the bridge's own .local name, one from the router,
+                # an address with a port - still leads to it, and is theirs.
+                if stored != host and _is_ip(stored):
                     _LOGGER.info(
-                        "Tibber Bridge %s moved from %s to %s",
-                        entry.title,
-                        entry.data.get(CONF_HOST),
-                        host,
+                        "Tibber Bridge %s moved from %s to %s", entry.title, stored, host
                     )
                     self.hass.config_entries.async_update_entry(
                         entry, data={**entry.data, CONF_HOST: host}
@@ -268,12 +285,24 @@ class TibberBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
                 host, user_input[CONF_USERNAME], user_input[CONF_PASSWORD]
             )
             if not errors:
-                # A bridge set up by its MAC must still be that bridge; one set
-                # up by its address (the MAC could not be read then) has
-                # nothing to compare with.
-                if identity.get("mac") and entry.unique_id != entry.data.get(CONF_HOST):
-                    await self.async_set_unique_id(identity["mac"])
-                    self._abort_if_unique_id_mismatch(reason="wrong_device")
+                # A bridge set up by its MAC must still be that bridge. One
+                # known by its address (the MAC could not be read then) has
+                # nothing to compare with, and takes the MAC now - unless
+                # that is another entry's bridge.
+                mac = identity.get("mac") or ""
+                updates: dict[str, Any] = {}
+                if is_mac(mac):
+                    if is_mac(entry.unique_id):
+                        if mac != entry.unique_id:
+                            return self.async_abort(reason="wrong_device")
+                    elif any(
+                        other.unique_id == mac
+                        for other in self._async_current_entries()
+                        if other.entry_id != entry.entry_id
+                    ):
+                        return self.async_abort(reason="wrong_device")
+                    else:
+                        updates["unique_id"] = mac
                 return self.async_update_reload_and_abort(
                     entry,
                     data_updates={
@@ -281,6 +310,7 @@ class TibberBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
                         CONF_USERNAME: user_input[CONF_USERNAME],
                         CONF_PASSWORD: user_input[CONF_PASSWORD],
                     },
+                    **updates,
                 )
         schema = vol.Schema(
             {
@@ -350,12 +380,15 @@ class TibberBridgeOptionsFlow(OptionsFlow):
         """Two sections, one per device, both folded until opened: the
         bridge's polling and Wi-Fi, the Pulse's silence, battery and radio.
         Stored flat, as before - the sections are only how they are shown."""
+        errors: dict[str, str] = {}
+        options = self.config_entry.options
         if user_input is not None:
             flat = {**user_input.get("bridge", {}), **user_input.get("pulse", {})}
-            return self.async_create_entry(
-                title="", data={key: int(value) for key, value in flat.items()}
-            )
-        options = self.config_entry.options
+            typed = {key: int(value) for key, value in flat.items()}
+            if thresholds_in_order(typed):
+                return self.async_create_entry(title="", data=typed)
+            errors["base"] = "threshold_order"
+            options = {**options, **typed}
 
         def dbm(key: str):
             default, low, high = next(
@@ -393,8 +426,10 @@ class TibberBridgeOptionsFlow(OptionsFlow):
         )
         schema = vol.Schema(
             {
-                vol.Required("bridge"): section(bridge, {"collapsed": True}),
-                vol.Required("pulse"): section(pulse, {"collapsed": True}),
+                # Folded until opened - and open when the form comes back
+                # with an error, which is about a field inside one of them.
+                vol.Required("bridge"): section(bridge, {"collapsed": not errors}),
+                vol.Required("pulse"): section(pulse, {"collapsed": not errors}),
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)

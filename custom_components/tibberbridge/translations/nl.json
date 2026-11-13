@@ -96,6 +96,9 @@
           }
         }
       }
+    },
+    "error": {
+      "threshold_order": "Een drempel voor zwak of laag moet boven de kritieke liggen."
     }
   },
   "entity": {
@@ -124,6 +127,7 @@
         "state": {
           "ok": "Alles in orde",
           "bridge_offline": "Bridge reageert niet",
+          "auth_failed": "Inloggegevens geweigerd",
           "cloud_offline": "Geen verbinding met Tibber",
           "pulse_disconnected": "Pulse niet verbonden",
           "no_meter_data": "Geen gegevens van de meter",
@@ -146,7 +150,10 @@
           },
           "pulse": { "name": "Pulse" },
           "battery": { "name": "Batterij" },
-          "signal": { "name": "Signaal" }
+          "signal": { "name": "Signaal" },
+          "problem_since": { "name": "Probleem sinds" },
+          "levels": { "name": "Zwak en kritiek" },
+          "episode": { "name": "Verloop van het probleem" }
         }
       },
       "wifi_signal": { "name": "Wifi-signaal" },
@@ -156,5 +163,8 @@
       "temperature": { "name": "Temperatuur" },
       "signal": { "name": "Radiosignaal" }
     }
+  },
+  "exceptions": {
+    "threshold_order": { "message": "Een drempel voor zwak of laag moet boven de kritieke liggen." }
   }
 }

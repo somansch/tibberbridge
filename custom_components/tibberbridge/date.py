@@ -17,14 +17,19 @@ from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import DOMAIN
 from .coordinator import TibberBridgeCoordinator
-from .entity import NodeEntity
+from .entity import NodeEntity, async_add_node_entities
 
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     coordinator: TibberBridgeCoordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities(PulseBatteryChanged(coordinator, node_id) for node_id in coordinator.data.nodes)
+    async_add_node_entities(
+        coordinator,
+        entry,
+        async_add_entities,
+        lambda node_id: [PulseBatteryChanged(coordinator, node_id)],
+    )
 
 
 class PulseBatteryChanged(NodeEntity, DateEntity, RestoreEntity):

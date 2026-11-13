@@ -19,6 +19,7 @@ from homeassistant.const import (
     UnitOfTime,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -37,9 +38,10 @@ from .const import (
     MIN_BATTERY_WARN,
     MIN_OFFLINE_AFTER,
     SIGNAL_THRESHOLDS,
+    thresholds_in_order,
 )
 from .coordinator import TibberBridgeCoordinator
-from .entity import BridgeEntity, NodeEntity
+from .entity import BridgeEntity, NodeEntity, async_add_node_entities
 
 # key, default, smallest, largest, unit, device class
 _DBM = (SIGNAL_STRENGTH_DECIBELS_MILLIWATT, NumberDeviceClass.SIGNAL_STRENGTH)
@@ -72,12 +74,15 @@ async def async_setup_entry(
         old = registry.async_get_entity_id("number", DOMAIN, f"{entry.entry_id}-{key}")
         if old:
             registry.async_remove(old)
-    entities: list[NumberEntity] = [
-        BridgeOptionNumber(coordinator, *option) for option in BRIDGE_OPTIONS
-    ]
-    for node_id in coordinator.data.nodes:
-        entities += [PulseOptionNumber(coordinator, node_id, *option) for option in PULSE_OPTIONS]
-    async_add_entities(entities)
+    async_add_entities(BridgeOptionNumber(coordinator, *option) for option in BRIDGE_OPTIONS)
+    async_add_node_entities(
+        coordinator,
+        entry,
+        async_add_entities,
+        lambda node_id: [
+            PulseOptionNumber(coordinator, node_id, *option) for option in PULSE_OPTIONS
+        ],
+    )
 
 
 class _OptionNumber(NumberEntity):
@@ -110,9 +115,12 @@ class _OptionNumber(NumberEntity):
         """Written to the options; the update listener passes it on to the
         sensors and the cards without reloading the entry."""
         entry = self.coordinator.entry
-        self.hass.config_entries.async_update_entry(
-            entry, options={**entry.options, self._key: int(value)}
-        )
+        options = {**entry.options, self._key: int(value)}
+        if not thresholds_in_order(options):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="threshold_order"
+            )
+        self.hass.config_entries.async_update_entry(entry, options=options)
         self.async_write_ha_state()
 
 

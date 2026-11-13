@@ -96,6 +96,9 @@
           }
         }
       }
+    },
+    "error": {
+      "threshold_order": "En terskel for svakt eller lavt må ligge over den kritiske."
     }
   },
   "entity": {
@@ -124,6 +127,7 @@
         "state": {
           "ok": "Alt i orden",
           "bridge_offline": "Bridge svarer ikke",
+          "auth_failed": "Påloggingsinformasjon avvist",
           "cloud_offline": "Ingen tilkobling til Tibber",
           "pulse_disconnected": "Pulse ikke tilkoblet",
           "no_meter_data": "Ingen data fra måleren",
@@ -146,7 +150,10 @@
           },
           "pulse": { "name": "Pulse" },
           "battery": { "name": "Batteri" },
-          "signal": { "name": "Signal" }
+          "signal": { "name": "Signal" },
+          "problem_since": { "name": "Problem siden" },
+          "levels": { "name": "Svakt og kritisk" },
+          "episode": { "name": "Problemets forløp" }
         }
       },
       "wifi_signal": { "name": "Wi-Fi-signal" },
@@ -156,5 +163,8 @@
       "temperature": { "name": "Temperatur" },
       "signal": { "name": "Radiosignal" }
     }
+  },
+  "exceptions": {
+    "threshold_order": { "message": "En terskel for svakt eller lavt må ligge over den kritiske." }
   }
 }

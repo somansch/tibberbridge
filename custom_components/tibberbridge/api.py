@@ -41,6 +41,12 @@ def normalize_host(host: str) -> str:
     return host.split("/", 1)[0].strip()
 
 
+def is_mac(value: str | None) -> bool:
+    """Whether this is a MAC as the bridge gives it: twelve hex digits."""
+    text = value or ""
+    return len(text) == 12 and all(c in "0123456789abcdef" for c in text.lower())
+
+
 class TibberBridgeClient:
     """Reads the bridge's JSON endpoints."""
 

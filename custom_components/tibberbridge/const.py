@@ -7,6 +7,9 @@ DOMAIN = "tibberbridge"
 SIGNAL_ENTRY_LOADED = f"{DOMAIN}_entry_loaded"
 
 CONF_OFFLINE_AFTER = "offline_after"
+# Kept in the entry's data, not set by anyone: the Pulses the bridge had
+# when it last answered - see TibberBridgeCoordinator.use_last_known.
+CONF_NODES = "nodes"
 
 DEFAULT_USERNAME = "admin"
 DEFAULT_SCAN_INTERVAL = 60
@@ -49,6 +52,8 @@ SIGNAL_THRESHOLDS = (
 # does not answer makes every other question moot.
 STATUS_OK = "ok"
 STATUS_BRIDGE_OFFLINE = "bridge_offline"
+# The bridge answers, and refuses the username or the password.
+STATUS_AUTH_FAILED = "auth_failed"
 STATUS_CLOUD_OFFLINE = "cloud_offline"
 STATUS_PULSE_DISCONNECTED = "pulse_disconnected"
 STATUS_NO_METER_DATA = "no_meter_data"
@@ -62,6 +67,7 @@ STATUS_UPDATING = "updating"
 STATUS_OPTIONS = [
     STATUS_OK,
     STATUS_BRIDGE_OFFLINE,
+    STATUS_AUTH_FAILED,
     STATUS_CLOUD_OFFLINE,
     STATUS_PULSE_DISCONNECTED,
     STATUS_NO_METER_DATA,
@@ -73,6 +79,42 @@ STATUS_OPTIONS = [
     STATUS_RADIO_WEAK,
     STATUS_UPDATING,
 ]
+
+# A figure that has fallen below a threshold counts as above it again only
+# once it is this far above: a signal at the threshold itself would
+# otherwise change the Status with every poll - 53 times "Radio signal
+# weak" for a minute and a half each, in one week of one installation.
+SIGNAL_HYSTERESIS = 3
+BATTERY_HYSTERESIS = 2
+
+# What the bridge says in a Pulse's ota_distribute_status when no update is
+# on its way to it: "up2date", or "inactive_node" for a Pulse it has not
+# heard from for a while - seen on 2026-11-07 for a minute at a time while
+# the radio signal was weak, with the firmware version unchanged.
+NODE_OTA_IDLE = ("up2date", "inactive_node")
+
+# Each weak or low threshold with the critical one it has to stay above.
+THRESHOLD_PAIRS = (
+    (CONF_BATTERY_WARN, CONF_BATTERY_CRITICAL),
+    ("wifi_weak", "wifi_critical"),
+    ("radio_weak", "radio_critical"),
+)
+
+
+def thresholds_in_order(options) -> bool:
+    """Whether every weak or low threshold lies above its critical one.
+    The other way round the weak state could never occur: whatever is
+    below it is below the critical one too."""
+    defaults = {
+        CONF_BATTERY_WARN: DEFAULT_BATTERY_WARN,
+        CONF_BATTERY_CRITICAL: DEFAULT_BATTERY_CRITICAL,
+        **{key: default for key, default, *_ in SIGNAL_THRESHOLDS},
+    }
+    return all(
+        options.get(weak, defaults[weak]) > options.get(critical, defaults[critical])
+        for weak, critical in THRESHOLD_PAIRS
+    )
+
 
 REQUEST_TIMEOUT = 10
 

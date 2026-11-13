@@ -96,6 +96,9 @@
           }
         }
       }
+    },
+    "error": {
+      "threshold_order": "Eine Schwelle für schwach muss über der für kritisch liegen."
     }
   },
   "entity": {
@@ -124,6 +127,7 @@
         "state": {
           "ok": "Alles in Ordnung",
           "bridge_offline": "Bridge antwortet nicht",
+          "auth_failed": "Zugangsdaten abgelehnt",
           "cloud_offline": "Keine Verbindung zu Tibber",
           "pulse_disconnected": "Pulse nicht verbunden",
           "no_meter_data": "Keine Daten vom Zähler",
@@ -146,7 +150,10 @@
           },
           "pulse": { "name": "Pulse" },
           "battery": { "name": "Batterie" },
-          "signal": { "name": "Signal" }
+          "signal": { "name": "Signal" },
+          "problem_since": { "name": "Problem seit" },
+          "levels": { "name": "Schwach und kritisch" },
+          "episode": { "name": "Verlauf des Problems" }
         }
       },
       "wifi_signal": { "name": "WLAN-Signal" },
@@ -156,5 +163,8 @@
       "temperature": { "name": "Temperatur" },
       "signal": { "name": "Funksignal" }
     }
+  },
+  "exceptions": {
+    "threshold_order": { "message": "Eine Schwelle für schwach muss über der für kritisch liegen." }
   }
 }

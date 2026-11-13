@@ -90,9 +90,11 @@ def _number(value: Any) -> int | float | None:
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
 
-def _since(fetched_at: datetime, milliseconds: Any) -> datetime | None:
+def _since(fetched_at: datetime | None, milliseconds: Any) -> datetime | None:
     ms = _number(milliseconds)
-    return fetched_at - timedelta(milliseconds=ms) if ms is not None else None
+    if ms is None or fetched_at is None:
+        return None
+    return fetched_at - timedelta(milliseconds=ms)
 
 
 def _bridge(data: BridgeData) -> dict[str, Any]:
@@ -171,6 +173,8 @@ def _snapshot(hass: HomeAssistant, coordinator: TibberBridgeCoordinator) -> dict
 
     After a failed poll the figures are the last ones read, with "ok" false
     and the bridge marked offline - which is the moment the card is for.
+    Before the bridge has answered at all since Home Assistant started there
+    are no figures, only the frame: the entities and the Pulses last known.
     """
     data = coordinator.data
     registry = er.async_get(hass)
@@ -227,8 +231,16 @@ def websocket_subscribe(
     is what a dashboard opened while Home Assistant starts runs into.
     """
     wanted = msg.get("entry_id")
-    if not hass.config_entries.async_entries(DOMAIN):
+    entries = {entry.entry_id: entry for entry in hass.config_entries.async_entries(DOMAIN)}
+    if not entries:
         connection.send_error(msg["id"], "not_found", "No Tibber Bridge entry is set up")
+        return
+    # A card pinned to an entry that has been removed or switched off would
+    # wait for it for ever: nothing ever loads it.
+    if wanted and (wanted not in entries or entries[wanted].disabled_by):
+        connection.send_error(
+            msg["id"], "entry_gone", "The Tibber Bridge entry this card shows is removed or disabled"
+        )
         return
     listening: list[Any] = []
 

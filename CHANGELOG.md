@@ -2,6 +2,41 @@
 
 All notable changes to this integration are documented here.
 
+## v1.2.0
+
+A review of the whole integration, and what it found.
+
+### Added
+- **Status says when the credentials are refused.** A new state, `auth_failed`: the bridge answers and refuses the username or the password. It used to read `bridge_offline`, with **Online** off, although the bridge was there. **Online** now stays on, Home Assistant asks for the credentials again, and the card's pill and the blueprint know the state.
+- **Status keeps the course of a problem.** `problem_since` is the moment the status left `ok`, and `episode` lists the states it has gone through since, each with its start and end - on `ok`, those of the last problem. `levels` names what is weak or critical right now, per link and per battery. The blueprint and the card read them; your own automations can.
+
+### Changed
+- **The integration starts without the bridge.** When Home Assistant started - or the entry was reloaded - while the bridge did not answer, the entry gave up for the time being and had no entities: Status and Online read *unavailable* instead of saying that the bridge was not answering, the card stayed on "Loading…", and the blueprint said nothing. A power cut that Home Assistant comes back from before the bridge was that case. The entry now loads, with the Pulses it remembers from the last answer; Status reads `bridge_offline`, Online is off, the other entities are unavailable until the bridge is back.
+- **A figure at its threshold no longer changes the status with every poll.** A battery, the Wi-Fi or a radio link that has fallen below a threshold counts as above it again only once it is a little higher - 3 dB for a signal, 2 % for a battery. One installation had read "Radio signal weak" 53 times in a week, for a minute and a half each. The card colours by the same rule.
+- **A weak threshold has to lie above its critical one.** The options dialog and the number entities refuse the other way round, in which the weak state could never occur.
+- **The blueprint says what its time window held back.** A problem that is still there when the window opens is reported then, and so is a "fine again" that fell outside it. It used to be dropped for good, and a "fine again" could arrive for a problem nobody had been told of.
+- **Only an IP address follows the bridge.** A name you typed in - the bridge's own `.local` name, one from your router, an address with a port - used to be replaced by the announced IP. It is left alone now.
+- **A Pulse paired later gets its entities with the next poll**, without a reload, and a device's firmware version follows an update.
+- **The editor's tooltips are placed in the window**, as in the TomTom and Annuals cards, so that no scrolling part of the form cuts them. Three long German ones lost a few pixels on a narrow screen.
+
+### Fixed
+- **Last boot jumped without a boot.** The Pulse's wandered over half a minute from one report to the next - 645 changes in a week - and the bridge's moved by seconds at every restart of Home Assistant. Both are worked out from an uptime; they now change when that uptime starts over, and are kept across restarts.
+- **The Pulse's Firmware sensor read "update" while the radio signal was weak.** The bridge says `inactive_node` for a Pulse it has not heard from for a while; that is no update.
+- **The card's battery graph asked for its history without end** while no "Battery changed" date was set, and drew none of it.
+- **The blueprint's "fine again" was judged on the last state alone.** Two hours of "Bridge not answering" that ended in a minute of "Pulse not connected" got no "fine again", and the alert stayed. It is now sent whenever the problem was reported, whatever states it went through.
+- **The blueprint's daily report ignored "What is reported"**, wrote "None %" for a Pulse while the bridge was off and "38.0 %" otherwise, and a phone that had been removed stopped the whole run before the bell and the speaker were told.
+- **A new polling interval is in force at once.** It used to wait for the next poll at the old interval, an hour at the longest.
+- **An entry set up while the bridge would not give its MAC** was offered again by the discovery, and after a change of address Reconfigure refused the right bridge as a different one. Such an entry takes the MAC as soon as the bridge gives it.
+- **A card pinned to a bridge that has been removed** says so instead of "Loading…".
+- **After an update, an open card kept the old stylesheet** and read part of its data through the old code. It is built anew, and leaves what other extensions put into it - card-mod's styles, for one.
+- **An emptied number field in the editor is the default again**, not the field's minimum - a cleared opacity made the background or the lines invisible.
+- **The card reads the battery voltage in the unit the entity has** - set to mV, it showed "3,020.00 V" - and writes numbers in the profile's number format.
+- **The editor offers blocks for what is drawn only**: no radio link, connection line or extra figures for a route that shows the bridge alone.
+- **The tap action** asks before it runs when set to, replaces the history entry when told to, and no longer offers "toggle", which had nothing to switch.
+- **Stale help texts**: the battery block draws a graph, not a bar; the warning and problem colours also stand for the Wi-Fi, the radio link and missing meter data; and the card picker no longer promises how long the battery will last.
+
+The blueprint needs Home Assistant 2024.12, as the integration does, and now says so.
+
 ## v1.1.0
 
 ### Added

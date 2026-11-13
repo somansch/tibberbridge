@@ -38,6 +38,7 @@
       title: "Tibber",
       loading: "Loading…",
       noEntry: "No Tibber Bridge entry is set up.",
+      entryGone: "The bridge this card shows is no longer set up. Pick one in the card's settings.",
       failed: (e) => `The bridge could not be read: ${e}`,
       refresh: "Poll the bridge now",
       refreshFailed: (e) => `The poll failed: ${e}`,
@@ -46,6 +47,7 @@
       allFine: "All OK",
       bridgeOffline: (span) => `Bridge not answering for ${span}`,
       bridgeOfflineShort: "Bridge not answering",
+      authFailed: "Credentials refused",
       cloudOff: "No connection to Tibber",
       pulseSilent: (span) => `Pulse silent for ${span}`,
       batteryLow: (pct) => `Battery low: ${pct}`,
@@ -153,7 +155,7 @@
       edShowRefresh: "Show the refresh button",
       edShowRefreshHelp: "Polls the bridge right away instead of waiting for the next poll.",
       edTapAction: "Tap action",
-      edTapActionHelp: "What a tap on the card does. Default: every part opens its own entity. Any other action makes the whole card one tap area; the refresh button and the Tibber symbol's link to the bridge keep their own. More info and toggle without an entity of their own take the Status sensor.",
+      edTapActionHelp: "What a tap on the card does. Default: every part opens its own entity. Any other action makes the whole card one tap area; the refresh button and the Tibber symbol's link to the bridge keep their own. More info without an entity of its own takes the Status sensor.",
       edOpenUi: "Tibber symbol opens the bridge",
       edOpenUiHelp: "A click on the Tibber symbol opens the bridge's own web page in a new tab.",
       edBlockShow: "Blocks",
@@ -183,7 +185,7 @@
       edShowStatus: "Status tiles",
       edShowStatusHelp: "Cloud, Bridge and Pulse side by side, in the route's order, each with its state and a line of detail. The status pill in the title line stays either way.",
       edShowBattery: "Battery",
-      edShowBatteryHelp: "The battery's percentage, its voltage and the bar.",
+      edShowBatteryHelp: "The battery's percentage, its voltage and its course since the batteries were changed.",
       edShowDetails: "Details",
       edShowDetailsHelp: "A footer in two groups, the bridge and each Pulse, named like their entities: the signal, the firmware and the last boot, and for the Pulse its temperature, when battery and temperature were measured, and the meter readings.",
       edElCardBg: "Card background",
@@ -210,9 +212,9 @@
       edColorOk: "All fine",
       edColorOkHelp: "Online, connected, battery fine. Empty takes the theme's green.",
       edColorWarn: "Warning",
-      edColorWarnHelp: "A low battery and a running firmware update. Empty takes the theme's amber.",
+      edColorWarnHelp: "A low battery, a weak Wi-Fi or radio signal and a running firmware update. Empty takes the theme's amber.",
       edColorBad: "Problem",
-      edColorBadHelp: "The bridge not answering, the cloud gone, the Pulse silent. Empty takes the theme's red.",
+      edColorBadHelp: "The bridge not answering or refusing its credentials, the cloud gone, the Pulse silent or without data from the meter, and a critical battery, Wi-Fi or radio signal. Empty takes the theme's red.",
       edColorUnknown: "Unknown",
       edColorUnknownHelp: "What cannot be known while the bridge is not reachable: the internet, the signals, the lights. Empty takes the theme's grey.",
       edColorBrand: "Tibber colour",
@@ -359,12 +361,14 @@
       title: "Tibber",
       loading: "Lädt…",
       noEntry: "Es ist kein Tibber-Bridge-Eintrag eingerichtet.",
+      entryGone: "Die Bridge dieser Karte ist nicht mehr eingerichtet. Wähle in den Karteneinstellungen eine aus.",
       failed: (e) => `Die Bridge konnte nicht gelesen werden: ${e}`,
       refresh: "Bridge jetzt abfragen",
       refreshFailed: (e) => `Die Abfrage ist fehlgeschlagen: ${e}`,
       allFine: "Alles OK",
       bridgeOffline: (span) => `Bridge antwortet seit ${span} nicht`,
       bridgeOfflineShort: "Bridge antwortet nicht",
+      authFailed: "Zugangsdaten abgelehnt",
       cloudOff: "Keine Verbindung zu Tibber",
       pulseSilent: (span) => `Pulse seit ${span} stumm`,
       batteryLow: (pct) => `Batterie schwach: ${pct}`,
@@ -472,7 +476,7 @@
       edShowRefresh: "Aktualisieren-Knopf anzeigen",
       edShowRefreshHelp: "Fragt die Bridge sofort ab, statt auf die nächste Abfrage zu warten.",
       edTapAction: "Klick-Aktion",
-      edTapActionHelp: "Was ein Tippen auf die Karte tut. Standard: Jeder Teil öffnet seine eigene Entität. Jede andere Aktion macht die ganze Karte zu einer Tippfläche; der Aktualisieren-Knopf und der Link des Tibber-Symbols zur Bridge behalten ihre eigene. Mehr Infos und Umschalten ohne eigene Entität nehmen den Status-Sensor.",
+      edTapActionHelp: "Was ein Tippen auf die Karte tut. Standard: Jeder Teil öffnet seine eigene Entität. Jede andere Aktion macht die ganze Karte zu einer Tippfläche; der Aktualisieren-Knopf und der Link des Tibber-Symbols zur Bridge behalten ihre eigene. Mehr Infos ohne eigene Entität nimmt den Status-Sensor.",
       edOpenUi: "Tibber-Symbol öffnet die Bridge",
       edOpenUiHelp: "Ein Klick auf das Tibber-Symbol öffnet die Weboberfläche der Bridge in einem neuen Tab.",
       edBlockShow: "Blöcke",
@@ -502,7 +506,7 @@
       edShowStatus: "Statuskacheln",
       edShowStatusHelp: "Cloud, Bridge und Pulse nebeneinander, in der Reihenfolge der Strecke, jede mit ihrem Zustand und einer Detailzeile. Die Status-Pille in der Titelzeile bleibt so oder so.",
       edShowBattery: "Batterie",
-      edShowBatteryHelp: "Prozent, Spannung und der Balken.",
+      edShowBatteryHelp: "Prozent, Spannung und der Verlauf seit dem Batteriewechsel.",
       edShowDetails: "Details",
       edShowDetailsHelp: "Eine Fußzeile in zwei Gruppen, die Bridge und jeder Pulse, benannt wie ihre Entitäten: Signal, Firmware und letzter Start, beim Pulse dazu Temperatur, wann Batterie und Temperatur gemessen wurden, und die Zählerlesungen.",
       edElCardBg: "Kartenhintergrund",
@@ -529,9 +533,9 @@
       edColorOk: "Alles in Ordnung",
       edColorOkHelp: "Online, verbunden, Batterie gut. Leer nimmt das Grün des Themes.",
       edColorWarn: "Warnung",
-      edColorWarnHelp: "Schwache Batterie und laufendes Firmware-Update. Leer nimmt das Bernstein des Themes.",
+      edColorWarnHelp: "Schwache Batterie, schwaches WLAN- oder Funksignal und laufendes Firmware-Update. Leer nimmt das Bernstein des Themes.",
       edColorBad: "Problem",
-      edColorBadHelp: "Bridge antwortet nicht, Cloud weg, Pulse stumm. Leer nimmt das Rot des Themes.",
+      edColorBadHelp: "Bridge antwortet nicht oder lehnt die Zugangsdaten ab, Cloud weg, Pulse stumm oder ohne Zählerdaten, dazu Batterie, WLAN oder Funksignal kritisch. Leer nimmt das Rot des Themes.",
       edColorUnknown: "Unbekannt",
       edColorUnknownHelp: "Was sich nicht wissen lässt, solange die Bridge nicht erreichbar ist: das Internet, die Signale, die Lichter. Leer nimmt das Grau des Themes.",
       edColorBrand: "Tibber-Farbe",
@@ -678,12 +682,14 @@
       title: "Tibber",
       loading: "Laster…",
       noEntry: "Ingen Tibber Bridge-oppføring er satt opp.",
+      entryGone: "Bridgen dette kortet viser, er ikke lenger satt opp. Velg en i kortets innstillinger.",
       failed: (e) => `Kunne ikke lese bridgen: ${e}`,
       refresh: "Spør bridgen nå",
       refreshFailed: (e) => `Spørringen mislyktes: ${e}`,
       allFine: "Alt OK",
       bridgeOffline: (span) => `Bridge har ikke svart på ${span}`,
       bridgeOfflineShort: "Bridge svarer ikke",
+      authFailed: "Påloggingsinformasjon avvist",
       cloudOff: "Ingen tilkobling til Tibber",
       pulseSilent: (span) => `Pulse stille i ${span}`,
       batteryLow: (pct) => `Batteri lavt: ${pct}`,
@@ -791,7 +797,7 @@
       edShowRefresh: "Vis oppdateringsknappen",
       edShowRefreshHelp: "Spør bridgen med en gang i stedet for å vente på neste spørring.",
       edTapAction: "Trykkhandling",
-      edTapActionHelp: "Hva et trykk på kortet gjør. Standard: hver del åpner sin egen entitet. Enhver annen handling gjør hele kortet til én trykkflate; oppdateringsknappen og Tibber-symbolets lenke til bridgen beholder sine egne. Mer informasjon og veksle uten egen entitet bruker Status-sensoren.",
+      edTapActionHelp: "Hva et trykk på kortet gjør. Standard: hver del åpner sin egen entitet. Enhver annen handling gjør hele kortet til én trykkflate; oppdateringsknappen og Tibber-symbolets lenke til bridgen beholder sine egne. Mer informasjon uten egen entitet bruker Status-sensoren.",
       edOpenUi: "Tibber-symbolet åpner bridgen",
       edOpenUiHelp: "Et klikk på Tibber-symbolet åpner bridgens egen nettside i en ny fane.",
       edBlockShow: "Blokker",
@@ -821,7 +827,7 @@
       edShowStatus: "Statusfliser",
       edShowStatusHelp: "Sky, Bridge og Pulse side om side, i rutens rekkefølge, hver med sin tilstand og en detaljlinje. Statuspillen på tittellinjen blir stående uansett.",
       edShowBattery: "Batteri",
-      edShowBatteryHelp: "Batteriets prosent, spenningen og søylen.",
+      edShowBatteryHelp: "Batteriets prosent, spenningen og forløpet siden batteriene ble byttet.",
       edShowDetails: "Detaljer",
       edShowDetailsHelp: "En bunntekst i to grupper, bridgen og hver Pulse, navngitt som entitetene sine: signalet, fastvaren og siste oppstart, og for Pulsen temperaturen, når batteri og temperatur ble målt, og måleravlesningene.",
       edElCardBg: "Kortbakgrunn",
@@ -848,9 +854,9 @@
       edColorOk: "Alt i orden",
       edColorOkHelp: "Online, tilkoblet, batteriet i orden. Tomt tar temaets grønne.",
       edColorWarn: "Advarsel",
-      edColorWarnHelp: "Lavt batteri og en fastvareoppdatering som pågår. Tomt tar temaets ravgule.",
+      edColorWarnHelp: "Lavt batteri, svakt Wi-Fi- eller radiosignal og en fastvareoppdatering som pågår. Tomt tar temaets ravgule.",
       edColorBad: "Problem",
-      edColorBadHelp: "Bridgen svarer ikke, skyen er borte, Pulsen er stille. Tomt tar temaets røde.",
+      edColorBadHelp: "Bridgen svarer ikke eller avviser påloggingsinformasjonen, skyen er borte, Pulsen er stille eller uten data fra måleren, og batteri, Wi-Fi eller radiosignal er kritisk. Tomt tar temaets røde.",
       edColorUnknown: "Ukjent",
       edColorUnknownHelp: "Det som ikke kan vites mens bridgen ikke kan nås: internett, signalene, lysene. Tomt tar temaets grå.",
       edColorBrand: "Tibber-farge",
@@ -997,6 +1003,7 @@
       title: "Tibber",
       loading: "Laddar…",
       noEntry: "Ingen Tibber Bridge-post är konfigurerad.",
+      entryGone: "Bridgen som det här kortet visar är inte längre konfigurerad. Välj en i kortets inställningar.",
       failed: (e) => `Bridgen kunde inte läsas: ${e}`,
       refresh: "Fråga Bridgen nu",
       refreshFailed: (e) => `Avfrågningen misslyckades: ${e}`,
@@ -1005,6 +1012,7 @@
       allFine: "Allt OK",
       bridgeOffline: (span) => `Bridgen tyst i ${span}`,
       bridgeOfflineShort: "Bridgen svarar inte",
+      authFailed: "Inloggningsuppgifter avvisade",
       cloudOff: "Ingen anslutning till Tibber",
       pulseSilent: (span) => `Pulse tyst i ${span}`,
       batteryLow: (pct) => `Batteri lågt: ${pct}`,
@@ -1112,7 +1120,7 @@
       edShowRefresh: "Visa uppdateringsknappen",
       edShowRefreshHelp: "Frågar Bridgen direkt i stället för att vänta på nästa avfrågning.",
       edTapAction: "Tryckåtgärd",
-      edTapActionHelp: "Vad ett tryck på kortet gör. Standard: varje del öppnar sin egen entitet. Varje annan åtgärd gör hela kortet till en enda tryckyta; uppdateringsknappen och Tibber-symbolens länk till Bridgen behåller sina egna. Mer information och Växla utan en egen entitet använder Status-sensorn.",
+      edTapActionHelp: "Vad ett tryck på kortet gör. Standard: varje del öppnar sin egen entitet. Varje annan åtgärd gör hela kortet till en enda tryckyta; uppdateringsknappen och Tibber-symbolens länk till Bridgen behåller sina egna. Mer information utan en egen entitet använder Status-sensorn.",
       edOpenUi: "Tibber-symbolen öppnar Bridgen",
       edOpenUiHelp: "Ett klick på Tibber-symbolen öppnar Bridgens egen webbsida i en ny flik.",
       edBlockShow: "Block",
@@ -1142,7 +1150,7 @@
       edShowStatus: "Statusrutor",
       edShowStatusHelp: "Moln, Bridge och Pulse sida vid sida, i sträckans ordning, var och en med sitt tillstånd och en detaljrad. Statusbrickan på rubrikraden finns kvar i vilket fall.",
       edShowBattery: "Batteri",
-      edShowBatteryHelp: "Batteriets procent, dess spänning och stapeln.",
+      edShowBatteryHelp: "Batteriets procent, dess spänning och förloppet sedan batterierna byttes.",
       edShowDetails: "Detaljer",
       edShowDetailsHelp: "En sidfot i två grupper, Bridgen och varje Pulse, namngivna som deras entiteter: signalen, firmware och senaste start, och för Pulse dess temperatur, när batteri och temperatur mättes, och mätaravläsningarna.",
       edElCardBg: "Kortbakgrund",
@@ -1169,9 +1177,9 @@
       edColorOk: "Allt bra",
       edColorOkHelp: "Online, ansluten, batteriet bra. Tomt tar temats gröna.",
       edColorWarn: "Varning",
-      edColorWarnHelp: "Lågt batteri och en pågående firmwareuppdatering. Tomt tar temats bärnstensgula.",
+      edColorWarnHelp: "Lågt batteri, svag Wi-Fi- eller radiosignal och en pågående firmwareuppdatering. Tomt tar temats bärnstensgula.",
       edColorBad: "Problem",
-      edColorBadHelp: "Bridgen svarar inte, molnet borta, Pulse tyst. Tomt tar temats röda.",
+      edColorBadHelp: "Bridgen svarar inte eller avvisar inloggningsuppgifterna, molnet borta, Pulse tyst eller utan data från mätaren, samt batteri, Wi-Fi eller radiosignal kritiskt. Tomt tar temats röda.",
       edColorUnknown: "Okänd",
       edColorUnknownHelp: "Det som inte går att veta medan Bridgen inte kan nås: internet, signalerna, lamporna. Tomt tar temats grå.",
       edColorBrand: "Tibber-färg",
@@ -1318,6 +1326,7 @@
       title: "Tibber",
       loading: "Laden…",
       noEntry: "Er is geen Tibber Bridge-item ingesteld.",
+      entryGone: "De bridge die deze kaart toont, is niet meer ingesteld. Kies er een in de instellingen van de kaart.",
       failed: (e) => `De bridge kon niet worden gelezen: ${e}`,
       refresh: "Bridge nu opvragen",
       refreshFailed: (e) => `Het opvragen is mislukt: ${e}`,
@@ -1326,6 +1335,7 @@
       allFine: "Alles OK",
       bridgeOffline: (span) => `Bridge reageert al ${span} niet`,
       bridgeOfflineShort: "Bridge reageert niet",
+      authFailed: "Inloggegevens geweigerd",
       cloudOff: "Geen verbinding met Tibber",
       pulseSilent: (span) => `Pulse al ${span} stil`,
       batteryLow: (pct) => `Batterij laag: ${pct}`,
@@ -1433,7 +1443,7 @@
       edShowRefresh: "Vernieuwknop tonen",
       edShowRefreshHelp: "Vraagt de bridge meteen op, in plaats van op de volgende opvraging te wachten.",
       edTapAction: "Tikactie",
-      edTapActionHelp: "Wat een tik op de kaart doet. Standaard: elk onderdeel opent zijn eigen entiteit. Elke andere actie maakt van de hele kaart één tikvlak; de vernieuwknop en de link van het Tibber-pictogram naar de bridge houden hun eigen actie. Meer info en Schakelen zonder eigen entiteit gebruiken de Status-sensor.",
+      edTapActionHelp: "Wat een tik op de kaart doet. Standaard: elk onderdeel opent zijn eigen entiteit. Elke andere actie maakt van de hele kaart één tikvlak; de vernieuwknop en de link van het Tibber-pictogram naar de bridge houden hun eigen actie. Meer info zonder eigen entiteit gebruikt de Status-sensor.",
       edOpenUi: "Tibber-pictogram opent de bridge",
       edOpenUiHelp: "Een klik op het Tibber-pictogram opent de eigen webpagina van de bridge in een nieuw tabblad.",
       edBlockShow: "Blokken",
@@ -1463,7 +1473,7 @@
       edShowStatus: "Statustegels",
       edShowStatusHelp: "Cloud, Bridge en Pulse naast elkaar, in de volgorde van de route, elk met zijn toestand en een detailregel. Het statuslabel op de titelregel blijft hoe dan ook staan.",
       edShowBattery: "Batterij",
-      edShowBatteryHelp: "Het percentage van de batterij, de spanning en de balk.",
+      edShowBatteryHelp: "Het percentage van de batterij, de spanning en het verloop sinds de batterijen zijn vervangen.",
       edShowDetails: "Details",
       edShowDetailsHelp: "Een voettekst in twee groepen, de bridge en elke Pulse, benoemd zoals hun entiteiten: het signaal, de firmware en de laatste opstart, en voor de Pulse de temperatuur, wanneer batterij en temperatuur zijn gemeten, en de meteruitlezingen.",
       edElCardBg: "Kaartachtergrond",
@@ -1490,9 +1500,9 @@
       edColorOk: "Alles in orde",
       edColorOkHelp: "Online, verbonden, batterij in orde. Leeg neemt het groen van het thema.",
       edColorWarn: "Waarschuwing",
-      edColorWarnHelp: "Een lage batterij en een lopende firmware-update. Leeg neemt het amber van het thema.",
+      edColorWarnHelp: "Een lage batterij, een zwak wifi- of radiosignaal en een lopende firmware-update. Leeg neemt het amber van het thema.",
       edColorBad: "Probleem",
-      edColorBadHelp: "De bridge reageert niet, de cloud is weg, de Pulse is stil. Leeg neemt het rood van het thema.",
+      edColorBadHelp: "De bridge reageert niet of weigert de inloggegevens, de cloud is weg, de Pulse is stil of krijgt geen gegevens van de meter, en een kritieke batterij, wifi of radiosignaal. Leeg neemt het rood van het thema.",
       edColorUnknown: "Onbekend",
       edColorUnknownHelp: "Wat niet bekend kan zijn zolang de bridge niet bereikbaar is: het internet, de signalen, de lampjes. Leeg neemt het grijs van het thema.",
       edColorBrand: "Tibber-kleur",
@@ -1659,7 +1669,7 @@
   // The Status sensor's states, in the order of its own list, as the pill
   // and the editor's status texts take them.
   const PILL_STATES = [
-    "ok", "bridge_offline", "cloud_offline", "pulse_disconnected", "no_meter_data", "battery_critical", "battery_low",
+    "ok", "bridge_offline", "auth_failed", "cloud_offline", "pulse_disconnected", "no_meter_data", "battery_critical", "battery_low",
     "wifi_critical", "wifi_weak", "radio_critical", "radio_weak", "updating",
   ];
 
@@ -1671,6 +1681,7 @@
     switch (state) {
       case "ok": return str.allFine;
       case "bridge_offline": return time ? str.bridgeOffline(time) : str.bridgeOfflineShort;
+      case "auth_failed": return str.authFailed;
       case "cloud_offline": return str.cloudOff;
       case "pulse_disconnected": return time ? str.pulseSilent(time) : str.notConnected;
       case "no_meter_data": return str.pulseNoMeter;
@@ -1726,15 +1737,22 @@
   function captionsDrawn(config) {
     if (config.show_captions === false || config.layout === "minimal") return false;
     if (config.layout === "device") return config.show_pulse !== false;
-    return ["show_internet", "show_wifi", "show_radio", "show_pulse"].some((key) => config[key] !== false);
+    // The radio link is drawn with its Pulse only, so it adds nothing here.
+    return ["show_internet", "show_wifi", "show_pulse"].some((key) => config[key] !== false);
   }
 
   // Whether the card draws a connection line: a link, or two parts with a
   // bare line between them.
   function lineDrawn(config) {
     if (config.layout === "device") return false;
-    if (config.show_wifi !== false || config.show_radio !== false) return true;
-    return ["show_internet", "show_bridge", "show_pulse"].filter((key) => config[key] !== false).length >= 2;
+    // As _routeParts builds them: the Wi-Fi link, or the bare line in its
+    // place between internet and bridge; and before a Pulse its radio
+    // link, or a bare line when a symbol stands before it.
+    const on = (key) => config[key] !== false;
+    if (on("show_wifi")) return true;
+    if (on("show_internet") && on("show_bridge")) return true;
+    if (!on("show_pulse")) return false;
+    return on("show_radio") || on("show_bridge") || on("show_internet");
   }
 
   // The connection line's states, top down, and their names in the editor.
@@ -2053,15 +2071,35 @@
     return (hass && hass.locale && hass.locale.language) || (hass && hass.language) || "en";
   }
 
+  // The profile's number format, as a language that writes numbers that
+  // way - the language itself unless the profile names a format.
+  function numberStyle(hass) {
+    return (hass && hass.locale && hass.locale.number_format) || "language";
+  }
+  function numberLocale(hass) {
+    switch (numberStyle(hass)) {
+      case "comma_decimal": return "en-US";
+      case "decimal_comma": return "de";
+      case "space_comma": return "fr";
+      case "quote_decimal": return "de-CH";
+      case "none": return "en-US";
+      case "system": return (typeof navigator !== "undefined" && navigator.language) || localeOf(hass);
+      default: return localeOf(hass);
+    }
+  }
+
   const FORMATS = new Map();
   function numberFormat(hass, options) {
-    const key = localeOf(hass) + JSON.stringify(options);
+    const style = numberStyle(hass);
+    const locale = numberLocale(hass);
+    const settings = style === "none" ? { ...options, useGrouping: false } : options;
+    const key = locale + style + JSON.stringify(settings);
     let format = FORMATS.get(key);
     if (!format) {
       try {
-        format = new Intl.NumberFormat(localeOf(hass), options);
+        format = new Intl.NumberFormat(locale, settings);
       } catch (err) {
-        format = new Intl.NumberFormat("en", options);
+        format = new Intl.NumberFormat("en", settings);
       }
       FORMATS.set(key, format);
     }
@@ -2077,26 +2115,36 @@
   // entity. More info and toggle without an entity take the fallback.
   function runAction(node, hass, action, fallbackEntity) {
     if (!action || !action.action || action.action === "default") return false;
+    if (action.action === "none") return true;
+    // "Ask before": as Home Assistant's cards do, unless this user is among
+    // those it is not to ask.
+    const ask = action.confirmation;
+    if (ask) {
+      const exempt = ((ask !== true && ask.exemptions) || []).some((e) => e && hass.user && e.user === hass.user.id);
+      const text = (ask !== true && ask.text) || hass.localize("ui.panel.lovelace.cards.actions.action_confirmation", { action: action.action }) || "?";
+      if (!exempt && !window.confirm(text)) return true;
+    }
     switch (action.action) {
-      case "none":
-        return true;
-      case "more-info":
-      case "toggle": {
+      case "more-info": {
         const entityId = action.entity || fallbackEntity;
         if (!entityId) return true;
-        if (action.action === "toggle") {
-          hass.callService("homeassistant", "toggle", { entity_id: entityId });
-          return true;
-        }
         node.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
+        return true;
+      }
+      case "toggle": {
+        // Only what the action itself names: the card's own entities are
+        // sensors, and there is nothing in them to switch.
+        if (action.entity) hass.callService("homeassistant", "toggle", { entity_id: action.entity });
         return true;
       }
       case "navigate": {
         if (!action.navigation_path) return true;
         // Change the address, then tell the frontend it changed - the two
         // steps Home Assistant's own navigate() takes.
-        window.history.pushState(null, "", action.navigation_path);
-        window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+        const replace = action.navigation_replace === true;
+        if (replace) window.history.replaceState(null, "", action.navigation_path);
+        else window.history.pushState(null, "", action.navigation_path);
+        window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace } }));
         return true;
       }
       case "url": {
@@ -2160,6 +2208,14 @@
     const value = Number(st.state);
     return st.state !== "" && Number.isFinite(value) ? value : null;
   };
+  // A voltage in volts: the entity's unit can be changed in its settings,
+  // and the card writes "V" and compares against 2.5.
+  const VOLT_FACTORS = { V: 1, mV: 1e-3, "µV": 1e-6, "μV": 1e-6, kV: 1e3, MV: 1e6 };
+  const stateVolts = (st) => {
+    const value = stateNumber(st);
+    const factor = VOLT_FACTORS[st.attributes ? st.attributes.unit_of_measurement : undefined];
+    return value === null ? null : value * (factor === undefined ? 1 : factor);
+  };
   const stateOn = (st) => (NO_STATE.has(st.state) ? null : st.state === "on");
   const stateText = (st) => (NO_STATE.has(st.state) ? null : st.state);
   const attribute = (st, key) => {
@@ -2222,8 +2278,12 @@
           pulse: attribute(status, "pulse"),
           battery: attribute(status, "battery"),
           signal: attribute(status, "signal"),
+          levels: attribute(status, "levels") || {},
         }
       : null;
+    // The bridge answers and refuses the credentials: nothing else of it
+    // is known then, and the card draws it as it does one that is silent.
+    if (data.status && data.status.state === "auth_failed") data.ok = false;
     // The Wi-Fi thresholds are the bridge's entities, the battery and radio
     // ones each Pulse's - one value for the entry, so the first Pulse's will do.
     const ns0 = (((raw.nodes || [])[0] || {}).sensors) || {};
@@ -2252,9 +2312,11 @@
         version: (st) => attribute(st, "version"),
         firmware_status: (st) => attribute(st, "status"),
       });
-      // Without that entity, the bridge's own word, read the same way.
+      // Without that entity, the bridge's own word, read the same way:
+      // "inactive_node" (the bridge lost touch with the Pulse for a while)
+      // is no update either - NODE_OTA_IDLE in const.py.
       if (node.firmware_update === undefined && node.firmware_status) {
-        node.firmware_update = node.firmware_status !== "up2date";
+        node.firmware_update = !["up2date", "inactive_node"].includes(node.firmware_status);
       }
       fill(node, ns, "signal", {
         rssi: stateNumber,
@@ -2266,7 +2328,7 @@
       });
       fill(node, ns, "battery", { battery: stateNumber });
       fill(node, ns, "battery_voltage", {
-        battery_voltage: stateNumber,
+        battery_voltage: stateVolts,
         reported_at: (st) => attribute(st, "reported_at"),
       });
       fill(node, ns, "usb_power", { usb_power: stateOn });
@@ -2367,7 +2429,12 @@
       const day = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
       if (day.getTime() <= Date.now()) return day;
     }
-    return new Date(Date.now() - BATTERY_HISTORY_DAYS * 86400000);
+    // From a midnight, like a date: "now less thirty days" is another
+    // moment at every call, and the history was asked for anew at every
+    // drawing - whose answer drew the card again.
+    const start = new Date(Date.now() - BATTERY_HISTORY_DAYS * 86400000);
+    start.setHours(0, 0, 0, 0);
+    return start;
   }
 
   // A link without a connection, and one whose signal is not known.
@@ -2382,9 +2449,15 @@
 
   // A link's state by the integration's two thresholds: weak and
   // critical, above the weak one its fixed step, unknown without a figure.
-  function signalState(rssi, limits) {
+  // The Status sensor keeps a link at weak or critical until its figure is
+  // a few dB above the threshold again, so that a signal at the threshold
+  // does not change with every poll; `held` is that word, and the symbol
+  // goes by it.
+  const LEVEL_RANK = { ok: 0, warn: 1, bad: 2 };
+  function signalState(rssi, limits, held) {
     if (!isNumber(rssi)) return SIGNAL_UNKNOWN;
-    const level = rssi < limits.critical ? "bad" : rssi < limits.weak ? "warn" : "ok";
+    let level = rssi < limits.critical ? "bad" : rssi < limits.weak ? "warn" : "ok";
+    if (LEVEL_RANK[held] > LEVEL_RANK[level]) level = held;
     return { state: level === "ok" ? `ok${signalStep(rssi, limits.weak)}` : level, level };
   }
 
@@ -2401,8 +2474,11 @@
   // ------------------------------------------------------------------- card
   class TibberBridgeCard extends HTMLElement {
     setConfig(config) {
+      // As it was given, for the live update: a new version of this file
+      // fills in its own defaults.
+      this._given = config;
       this._config = defaultConfig(config);
-      if (this._subscribedTo !== undefined && this._subscribedTo !== this._config.entry) {
+      if (this._subscribedTo !== undefined && this._subscribedTo !== (this._config.entry || "")) {
         this._unsubscribe();
         this._raw = null;
         this._data = null;
@@ -2413,7 +2489,7 @@
 
     set hass(hass) {
       const first = !this._hass;
-      const language = localeOf(hass) + "|" + (hass && hass.language);
+      const language = localeOf(hass) + "|" + (hass && hass.language) + "|" + numberStyle(hass);
       const changed = language !== this._language;
       this._language = language;
       this._hass = hass;
@@ -2527,7 +2603,10 @@
           this._subscribing = false;
           // Home Assistant still starting, or the entry not loaded: say so,
           // and look again in a little while.
-          this._error = err && err.code === "not_found" ? "none" : (err && err.message) || String(err);
+          this._error =
+            err && err.code === "not_found" ? "none"
+            : err && err.code === "entry_gone" ? "gone"
+            : (err && err.message) || String(err);
           this._render();
           if (!this._retry) {
             this._retry = setTimeout(() => {
@@ -2706,6 +2785,8 @@
           const since = sinceIso(data.updated);
           return this._pillFor(str, level || "bad", "bridge_offline", { time: isNumber(since) ? spanText(str, since) : null });
         }
+        case "auth_failed":
+          return this._pillFor(str, level || "bad", "auth_failed");
         case "cloud_offline":
           return this._pillFor(str, level || "bad", "cloud_offline");
         case "pulse_disconnected": {
@@ -2790,11 +2871,18 @@
     _batteryValueLevel(node) {
       if (!isNumber(node.battery)) return "ok";
       if (node.usb_power) return "ok";
-      // Red below the critical threshold, yellow below the warning one.
+      // Red below the critical threshold, yellow below the warning one -
+      // and what the Status sensor still holds it at.
       const { warn, critical } = this._thresholds();
-      if (node.battery < critical) return "bad";
-      if (node.battery < warn) return "warn";
-      return "ok";
+      const level = node.battery < critical ? "bad" : node.battery < warn ? "warn" : "ok";
+      const held = this._held(`battery_${node.node_id}`);
+      return LEVEL_RANK[held] > LEVEL_RANK[level] ? held : level;
+    }
+
+    // What the Status sensor holds a link or a battery at - see signalState.
+    _held(key) {
+      const status = this._data && this._data.status;
+      return (status && status.levels && status.levels[key]) || undefined;
     }
 
     // ---------------------------------------------------------------- draw
@@ -2803,9 +2891,18 @@
       const str = t(this._hass);
       const config = this._config;
 
-      if (!this.shadowRoot) {
-        this.attachShadow({ mode: "open" });
-        this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card></ha-card>`;
+      if (!this._root) {
+        if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+        // In place of what an earlier build of this card left here (see the
+        // live update at the end of the file) - and beside whatever else
+        // lives in this shadow root: card-mod keeps its stylesheet in here,
+        // which writing the root's innerHTML would throw out.
+        for (const old of [...this.shadowRoot.children]) {
+          if (old.localName === "style" || old.localName === "ha-card") old.remove();
+        }
+        const made = document.createElement("template");
+        made.innerHTML = `<style>${STYLE}</style><ha-card></ha-card>`;
+        this.shadowRoot.prepend(made.content);
         this._root = this.shadowRoot.querySelector("ha-card");
         this._root.addEventListener("click", (ev) => this._onClick(ev));
         this._root.addEventListener("keydown", (ev) => {
@@ -2836,7 +2933,9 @@
       const data = this._data;
       if (!data) {
         const text =
-          this._error === "none" ? str.noEntry : this._error ? str.failed(this._error) : str.loading;
+          this._error === "none" ? str.noEntry
+          : this._error === "gone" ? str.entryGone
+          : this._error ? str.failed(this._error) : str.loading;
         card.innerHTML = `<div class="empty">${escapeHtml(text)}</div>`;
         return;
       }
@@ -3347,7 +3446,7 @@
       return {
         net: !reach ? "unknown" : bridge.cloud ? "ok" : "bad",
         wifi: !reach ? SIGNAL_UNKNOWN : bridge.wifi_connected === false ? SIGNAL_OFF
-          : signalState(bridge.wifi_rssi, this._signalLimits("wifi")),
+          : signalState(bridge.wifi_rssi, this._signalLimits("wifi"), this._held("wifi")),
       };
     }
 
@@ -3356,7 +3455,11 @@
       const reach = data.ok && (data.bridge || {}).online !== false;
       if (!reach) return SIGNAL_UNKNOWN;
       if (!this._nodeConnected(node)) return SIGNAL_OFF;
-      return signalState(isNumber(node.rssi) ? node.rssi : node.average_rssi, this._signalLimits("radio"));
+      return signalState(
+        isNumber(node.rssi) ? node.rssi : node.average_rssi,
+        this._signalLimits("radio"),
+        this._held(`radio_${node.node_id}`)
+      );
     }
 
     // The blocks either format can add below its drawings.
@@ -3702,6 +3805,7 @@
 
   class TibberBridgeCardEditor extends HTMLElement {
     setConfig(config) {
+      this._given = config;
       this._config = defaultConfig(config);
       this._render();
     }
@@ -3712,9 +3816,11 @@
     }
 
     _emit() {
+      const config = pruneDefaults(this._config);
+      this._given = config;
       this.dispatchEvent(
         new CustomEvent("config-changed", {
-          detail: { config: pruneDefaults(this._config) },
+          detail: { config },
           bubbles: true,
           composed: true,
         })
@@ -3962,7 +4068,11 @@
       input.max = max;
       input.addEventListener("input", () => {
         const value = Number.parseInt(input.value, 10);
-        this._set(key, Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : min);
+        // Emptied, the field means the default - which is not written to
+        // the YAML. It used to store the field's minimum: a cleared opacity
+        // made the background or the lines invisible.
+        const base = defaultsFor(this._config.layout);
+        this._set(key, Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : key in base ? base[key] : min);
       });
       return input;
     }
@@ -4182,7 +4292,7 @@
           // the box the tooltips use, on every open. Whichever side has more
           // room wins, and the menu is capped to that room.
           const rect = select.getBoundingClientRect();
-          const box = this._clipRect(select);
+          const box = this._clipRect(select, false);
           const below = box.bottom - rect.bottom - 8;
           const above = rect.top - box.top - 8;
           const up = above > below;
@@ -4506,7 +4616,9 @@
         // offers what every other card offers, down to the wording.
         body.appendChild(this._fieldRow(str.edTapAction, str.edTapActionHelp,
           this._picker("tap_action", {
-            ui_action: { actions: ["more-info", "navigate", "url", "perform-action", "toggle", "none"] },
+            // No "toggle": it would want an entity to switch, and the card
+            // has only sensors of its own.
+            ui_action: { actions: ["more-info", "navigate", "url", "perform-action", "none"] },
           })));
       }
 
@@ -4650,8 +4762,8 @@
 
     // Every "i" carries its text in a real element, floating above the icon
     // on hover - the Annuals editor's tooltip. An element rather than a
-    // ::after so that it can be measured, and _placeTooltip below is the
-    // safety net that catches an anchor the CSS rules do not know about.
+    // ::after so that it can be measured and placed: _placeTooltip below
+    // puts it where nothing cuts it.
     _prepareTooltips() {
       for (const anchor of this.shadowRoot.querySelectorAll(".tooltip-anchor")) {
         let tip = anchor.querySelector(".tip");
@@ -4665,61 +4777,118 @@
       }
     }
 
-    // Keeps the tooltip inside the editor's own column and inside everything
-    // that clips it top to bottom (see _clipRect): below the icon when there
-    // is no room above it. Overlapping the rows behind it is not a fault -
-    // it is what a floating tooltip does. Being cut off is.
+    // Keeps the tooltip inside the editor's own column.
+    //
+    // The column, not the dialog: the dialog is twice as wide because the card
+    // preview sits beside the form, so a tooltip can be well inside the dialog
+    // and still lie across the preview. That is what a check against the
+    // dialog missed.
+    //
+    // And inside everything that clips it top to bottom (see _clipRect): below
+    // the icon when there is no room above it, which is where a long tooltip
+    // on a row near the top of the dialog's form column used to lose its
+    // first lines.
+    //
+    // Overlapping the rows behind it is not a fault - it is what a floating
+    // tooltip does, in Annuals as here. Being cut off is.
     _placeTooltip(anchor) {
-      const tip = anchor.querySelector(".tip");
-      if (!tip) return;
-      tip.style.cssText = "";
-      tip.classList.remove("tip-right", "tip-down");
+      let tip = anchor.querySelector(".tip");
+      if (!tip) {
+        tip = document.createElement("span");
+        tip.className = "tip";
+        anchor.appendChild(tip);
+      }
+      tip.textContent = anchor.dataset.tooltip || "";
+      // Put at 0,0 first: where that lands on screen is the corner of the
+      // box a fixed element is placed in - the window, or a transformed
+      // ancestor - and the offsets below are measured from it.
+      tip.style.left = "0px";
+      tip.style.top = "0px";
+      const origin = tip.getBoundingClientRect();
+      const width = origin.width;
+      const height = origin.height;
+      const icon = anchor.getBoundingClientRect();
       const pane = this.getBoundingClientRect();
       const box = this._clipRect(anchor);
-      let rect = tip.getBoundingClientRect();
-      const left = Math.max(pane.left, box.left) + 4;
-      const right = Math.min(pane.right, box.right) - 4;
-
-      // Right-aligned to the icon when opening rightward would run past the
-      // column - the same flip Annuals makes in CSS, decided by measurement.
-      if (rect.right > right) {
-        tip.classList.add("tip-right");
-        rect = tip.getBoundingClientRect();
+      // Inside the editor's own column - the dialog is twice as wide, with
+      // the preview beside the form - and inside whatever clips a fixed box.
+      const minX = Math.max(pane.left, box.left) + 4;
+      const maxX = Math.min(pane.right, box.right) - 4 - width;
+      let x = icon.left;
+      if (x > maxX) x = icon.right - width;
+      x = Math.max(minX, Math.min(x, maxX));
+      // Above the icon; below it when there is no room above; and when
+      // neither side has the room, the side that cuts less.
+      const minY = box.top + 4;
+      const maxY = box.bottom - 4 - height;
+      let y = icon.top - 6 - height;
+      if (y < minY) {
+        y = icon.bottom + 6;
+        if (y > maxY) y = Math.max(minY, Math.min(icon.top - 6 - height, maxY));
       }
-      // Still outside the column on either side - a wide tooltip on a narrow
-      // column, or an "i" that itself sits at the column's edge - so move it
-      // in by hand, as far as the column's width allows.
-      const maxLeft = right - rect.width;
-      if (rect.left < left || rect.left > maxLeft) {
-        const target = Math.max(left, Math.min(rect.left, maxLeft));
-        tip.style.left = `${target - anchor.getBoundingClientRect().left}px`;
-        tip.style.right = "auto";
-        rect = tip.getBoundingClientRect();
-      }
-      // Below the icon when there is no room above it. A tooltip too tall for
-      // either side takes the side that cuts less.
-      if (rect.top < box.top + 4) {
-        tip.classList.add("tip-down");
-        const below = tip.getBoundingClientRect();
-        const cutAbove = box.top + 4 - rect.top;
-        const cutBelow = below.bottom - (box.bottom - 4);
-        if (cutBelow > 0 && cutBelow > cutAbove) tip.classList.remove("tip-down");
-      }
+      tip.style.left = `${x - origin.left}px`;
+      tip.style.top = `${y - origin.top}px`;
+      // Not shown while the icon itself is scrolled out of sight: a fixed
+      // box would otherwise go on floating where its row used to be.
+      const seen = this._clipRect(anchor, false);
+      const iconSeen = icon.bottom > seen.top && icon.top < seen.bottom && icon.right > seen.left && icon.left < seen.right;
+      tip.style.visibility = iconSeen ? "" : "hidden";
+      this._followTooltip(anchor, icon);
     }
 
-    // The area a tooltip can be seen in: the window, narrowed by every
-    // ancestor that clips its content - whether or not it scrolls right now.
-    // Walked from the anchor through the slot an element is shown in, not to
-    // its light-DOM parent: the form column is slotted into ha-dialog, whose
-    // own scrolling body only exists in ha-dialog's shadow root.
-    _clipRect(anchor) {
+    // A fixed box does not move with the row it belongs to, so while the
+    // pointer rests on the icon - or, on a touch screen, until the next tap
+    // elsewhere, which is how long a tap keeps it hovered - it is placed
+    // again on every frame the icon has moved in: scrolling the form takes
+    // the tooltip along, and out of sight with the icon. One follower at a
+    // time; hovering the next icon hands over to it. It ends once the icon
+    // is no longer hovered - but only after it has been: iOS reports the
+    // touch before the finger lifts and applies :hover only afterwards, so
+    // a second is allowed for that to happen.
+    _followTooltip(anchor, rect) {
+      if (this._tipFollowing === anchor) return;
+      this._tipFollowing = anchor;
+      let last = rect;
+      let hovered = false;
+      const started = performance.now();
+      const step = () => {
+        if (this._tipFollowing !== anchor) return;
+        const onIcon = anchor.isConnected && anchor.matches(":hover");
+        if (onIcon) hovered = true;
+        if (!anchor.isConnected || (!onIcon && (hovered || performance.now() - started > 1000))) {
+          this._tipFollowing = null;
+          return;
+        }
+        if (!onIcon) {
+          requestAnimationFrame(step);
+          return;
+        }
+        const now = anchor.getBoundingClientRect();
+        if (now.top !== last.top || now.left !== last.left) {
+          last = now;
+          this._placeTooltip(anchor);
+        }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    // The area a fixed tooltip can be seen in: the window, narrowed by the
+    // ancestor it is fixed to and every ancestor of that one which clips
+    // its content. The scrolling areas below that ancestor - the form
+    // column, the dialog body - do not clip a fixed box, which is the point
+    // of it (see _placeTooltip). An ancestor becomes the box a fixed
+    // element is placed in when it has a transform, a filter or paint
+    // containment - the edit dialog has one - and without any such
+    // ancestor the window alone is the bound. The walk follows the rendered
+    // tree, through the slot an element is shown in before its parent: the
+    // dialog slots the form column into its own shadow DOM.
+    //
+    // With fixed set to false, the area the icon itself can be seen in
+    // instead: every clipping ancestor counts, the scrolling ones included.
+    _clipRect(from, fixed = true) {
       const nextUp = (node) =>
-        node.assignedSlot ||
-        node.parentElement ||
-        (node.getRootNode() && node.getRootNode().host) ||
-        null;
-      // An ancestor becomes the box a fixed element is placed in when it
-      // has a transform, a filter or paint containment.
+        node.assignedSlot || node.parentElement || (node.getRootNode() && node.getRootNode().host) || null;
       const holdsFixed = (style) =>
         style.transform !== "none" ||
         style.perspective !== "none" ||
@@ -4731,16 +4900,21 @@
         /transform|perspective|filter/.test(style.willChange || "") ||
         /paint|layout|strict|content/.test(style.contain || "") ||
         (style.containerType && style.containerType !== "normal");
-      const box = { top: 0, bottom: window.innerHeight, left: 0, right: window.innerWidth };
-      // Nothing above a fixed ancestor - the edit dialog - clips what is
-      // inside it, until an ancestor holds fixed boxes again. The page under
-      // the dialog can be scrolled away (Bubble Card's pop-up editor does
-      // that) while the dialog stays in view; <body> is then an
-      // overflow-hidden box far above the window, and counting it would put
-      // the whole dialog outside the box - a tooltip in a top row then stays
-      // above its icon, cut off, instead of opening below it.
-      let loose = false;
-      for (let node = nextUp(anchor); node && node !== document.documentElement; node = nextUp(node)) {
+      // The layout viewport, the space getBoundingClientRect and a fixed
+      // box are measured in - not innerWidth/innerHeight, which on iOS
+      // shrink to the visible part of a pinch-zoomed page.
+      const root = document.documentElement;
+      const box = { top: 0, bottom: root.clientHeight, left: 0, right: root.clientWidth };
+      // A box that sits in the viewport rather than in its parents is not
+      // clipped by them, whatever their overflow: a fixed box, until an
+      // ancestor holds it - and everything above a fixed ancestor, which is
+      // the edit dialog. The page under the dialog can be scrolled away
+      // (Bubble Card's pop-up editor does that) while the dialog stays in
+      // view; <body> is then an overflow-hidden box far above the window,
+      // and it must not count, or every tooltip in the dialog is hidden
+      // for lying outside it.
+      let loose = fixed;
+      for (let node = nextUp(from || this); node && node !== root; node = nextUp(node)) {
         const style = getComputedStyle(node);
         if (loose && !holdsFixed(style)) continue;
         loose = false;
@@ -4845,7 +5019,7 @@
       const hide = {
         sym_internet: routeOnly || config.show_internet === false,
         sym_wifi: routeOnly || config.show_wifi === false,
-        sym_radio: routeOnly || config.show_radio === false,
+        sym_radio: routeOnly || config.show_radio === false || config.show_pulse === false,
         sym_battery: config.show_pulse === false,
         pill_texts: config.layout !== "minimal" && config.show_pill === false,
         sym_line: !lineDrawn(config),
@@ -5139,9 +5313,9 @@
     .tooltip-anchor { position: relative; display: flex; cursor: help; }
     .tooltip-anchor ha-icon { --mdc-icon-size: 16px; opacity: 0.6; }
     .tip {
-      position: absolute;
-      bottom: calc(100% + 6px);
+      position: fixed;
       left: 0;
+      top: 0;
       z-index: 20;
       width: max-content;
       max-width: 220px;
@@ -5156,14 +5330,11 @@
       text-transform: none;
       letter-spacing: normal;
       white-space: normal;
-      text-align: left;
+      text-align: start;
       visibility: hidden;
       pointer-events: none;
     }
     .tooltip-anchor:hover .tip { visibility: visible; }
-    .toggle-group .tip { left: auto; right: 0; }
-    .tip.tip-right { left: auto; right: 0; }
-    .tip.tip-down { bottom: auto; top: calc(100% + 6px); }
     /* Marks a row as a dependent sub-option of the block above it -
        indented, smaller, with a left border. */
     .sub-field-row {
@@ -5644,7 +5815,22 @@
           }
           el.shadowRoot.innerHTML = "";
         }
-        el.setConfig(el._config);
+        // A card is built anew as well: its methods are the new version's
+        // from here on and must not meet the old one's markup and
+        // stylesheet, and its subscription still answers into the old
+        // file's code. _render replaces the card's own nodes only.
+        if (el.localName === LIVE_CARD && el.shadowRoot) {
+          try {
+            if (typeof el._unsubscribe === "function") el._unsubscribe();
+          } catch (err) {
+            // Gone with the connection, then.
+          }
+          el._root = undefined;
+        }
+        // With the configuration as it was given, so that this version's
+        // defaults are the ones filled in; an element from before that was
+        // kept has only the filled-in one.
+        el.setConfig(el._given || el._config);
         if (el._hass) el.hass = el._hass;
       } catch (err) {
         console.warn(`${LIVE_CARD}: could not redraw with the new version`, err);
@@ -5705,7 +5891,7 @@
   const pickerEntry = {
       type: CARD_TAG,
       name: "Tibber Bridge",
-      description: "The Tibber Bridge and its Pulse: online, cloud, radio link, battery and how long it will last.",
+      description: "The Tibber Bridge and its Pulse: online, cloud, radio link and battery.",
       preview: true,
       documentationURL: "https://github.com/somansch/tibberbridge",
       // Offered where Home Assistant asks what to build for a picked entity,

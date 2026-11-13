@@ -14,35 +14,37 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
+from .const import DOMAIN, NODE_OTA_IDLE
 from .coordinator import TibberBridgeCoordinator
-from .entity import BridgeEntity, NodeEntity
+from .entity import BridgeEntity, NodeEntity, async_add_node_entities
 
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     coordinator: TibberBridgeCoordinator = hass.data[DOMAIN][entry.entry_id]
-    entities: list[BinarySensorEntity] = [
-        BridgeOnline(coordinator),
-        BridgeCloud(coordinator),
-        BridgeFirmware(coordinator),
-    ]
-    for node_id in coordinator.data.nodes:
-        entities += [
+    async_add_entities(
+        [BridgeOnline(coordinator), BridgeCloud(coordinator), BridgeFirmware(coordinator)]
+    )
+    async_add_node_entities(
+        coordinator,
+        entry,
+        async_add_entities,
+        lambda node_id: [
             NodeConnected(coordinator, node_id),
             NodeFirmware(coordinator, node_id),
             NodeUsbPower(coordinator, node_id),
-        ]
-    async_add_entities(entities)
+        ],
+    )
 
 
 # ---- bridge
 
 
 class BridgeOnline(BridgeEntity, BinarySensorEntity):
-    """On while the bridge answers. The one entity that stays available
-    when it does not: that is the whole point of it."""
+    """On while the bridge answers - also while it answers by refusing the
+    credentials, which Status then says. Stays available when it does not
+    answer: that is the whole point of it."""
 
     _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
 
@@ -55,7 +57,7 @@ class BridgeOnline(BridgeEntity, BinarySensorEntity):
 
     @property
     def is_on(self) -> bool:
-        return self.coordinator.last_update_success
+        return self.coordinator.last_update_success or self.coordinator.auth_failed
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -143,8 +145,10 @@ class NodeConnected(NodeEntity, BinarySensorEntity):
 class NodeFirmware(NodeEntity, BinarySensorEntity):
     """The Pulse's counterpart of the bridge's Firmware: off reads "up to
     date", on reads "update available" - on while the bridge is passing an
-    update to the Pulse. The bridge says "up2date" when there is none; any
-    other word of it counts as an update on its way, and is an attribute."""
+    update to the Pulse. The bridge says "up2date" when there is none, and
+    "inactive_node" when it has lost touch with the Pulse for a while -
+    neither is an update (NODE_OTA_IDLE). Any other word of it counts as an
+    update on its way; the word itself is an attribute."""
 
     _attr_device_class = BinarySensorDeviceClass.UPDATE
     _attr_entity_category = EntityCategory.DIAGNOSTIC
@@ -157,7 +161,7 @@ class NodeFirmware(NodeEntity, BinarySensorEntity):
         status = self.node.get("ota_distribute_status")
         if not status:
             return None
-        return status != "up2date"
+        return status not in NODE_OTA_IDLE
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

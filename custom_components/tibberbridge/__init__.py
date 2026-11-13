@@ -35,7 +35,14 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = TibberBridgeCoordinator(hass, entry)
-    await coordinator.async_config_entry_first_refresh()
+    # A plain refresh, not the "first refresh" that gives the entry up for
+    # now when the bridge does not answer: an entry without entities cannot
+    # say "the bridge is not answering", and saying that is what Status,
+    # Online, the card and the blueprint are for. Refused credentials start
+    # the sign-in again by themselves; the polling picks the bridge up as
+    # soon as it is back.
+    await coordinator.async_refresh()
+    coordinator.use_last_known()
     coordinator.register_bridge_device()
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
@@ -53,9 +60,12 @@ async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> Non
     if coordinator is None:
         await hass.config_entries.async_reload(entry.entry_id)
         return
-    coordinator.update_interval = timedelta(
-        seconds=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
-    )
+    interval = timedelta(seconds=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
+    if coordinator.update_interval != interval:
+        coordinator.update_interval = interval
+        # The next poll is already set for the old interval, an hour off at
+        # the longest. Asking now puts the new one in force.
+        await coordinator.async_request_refresh()
     coordinator.async_update_listeners()
 
 

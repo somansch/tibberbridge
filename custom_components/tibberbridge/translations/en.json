@@ -96,6 +96,9 @@
           }
         }
       }
+    },
+    "error": {
+      "threshold_order": "A weak or low threshold has to lie above its critical one."
     }
   },
   "entity": {
@@ -124,6 +127,7 @@
         "state": {
           "ok": "All fine",
           "bridge_offline": "Bridge not answering",
+          "auth_failed": "Credentials refused",
           "cloud_offline": "No connection to Tibber",
           "pulse_disconnected": "Pulse not connected",
           "no_meter_data": "No data from the meter",
@@ -146,7 +150,10 @@
           },
           "pulse": { "name": "Pulse" },
           "battery": { "name": "Battery" },
-          "signal": { "name": "Signal" }
+          "signal": { "name": "Signal" },
+          "problem_since": { "name": "Problem since" },
+          "levels": { "name": "Weak and critical" },
+          "episode": { "name": "Course of the problem" }
         }
       },
       "wifi_signal": { "name": "Wi-Fi signal" },
@@ -156,5 +163,8 @@
       "temperature": { "name": "Temperature" },
       "signal": { "name": "Radio signal" }
     }
+  },
+  "exceptions": {
+    "threshold_order": { "message": "A weak or low threshold has to lie above its critical one." }
   }
 }

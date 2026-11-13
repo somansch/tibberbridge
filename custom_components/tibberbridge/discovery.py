@@ -35,7 +35,9 @@ def mac_suffix(hostname: str | None) -> str:
     if not label.startswith(HOST_PREFIX):
         return ""
     suffix = label[len(HOST_PREFIX):]
-    return suffix if suffix and all(c in "0123456789abcdef" for c in suffix) else ""
+    # Exactly the four bytes the bridge puts there: a shorter run of hex
+    # would end many a MAC, and an entry is moved to the address it matches.
+    return suffix if len(suffix) == 8 and all(c in "0123456789abcdef" for c in suffix) else ""
 
 
 async def async_find_bridges(hass: HomeAssistant) -> dict[str, str]:
