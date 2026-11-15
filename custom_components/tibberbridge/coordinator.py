@@ -218,7 +218,15 @@ class TibberBridgeCoordinator(DataUpdateCoordinator[BridgeData]):
             eui, version = node.get("eui"), node.get("version")
             if not eui or not version:
                 continue
-            device = registry.async_get_device(identifiers={(DOMAIN, eui)})
+            # By identifier and config entry, where Home Assistant has that
+            # lookup: identifiers are no longer unique across entries, and
+            # the one without the entry stops working in 2027.8.
+            if hasattr(registry, "async_get_device_by_identifier"):
+                device = registry.async_get_device_by_identifier(
+                    (DOMAIN, eui), self.entry.entry_id
+                )
+            else:
+                device = registry.async_get_device(identifiers={(DOMAIN, eui)})
             if device and device.sw_version != version:
                 registry.async_update_device(device.id, sw_version=version)
 

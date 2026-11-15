@@ -2,6 +2,11 @@
 
 All notable changes to this integration are documented here.
 
+## v1.2.1
+
+### Fixed
+- **No more deprecation warning in the log.** Since v1.2.0 the integration looks a Pulse's device up at every poll, to keep its firmware version current - with a call Home Assistant 2026.11 reports as deprecated, once per start, and will drop in 2027.8. It now uses the lookup Home Assistant names in its place, and the old one only where a Home Assistant from before does not have the new.
+
 ## v1.2.0
 
 A review of the whole integration, and what it found.
