@@ -2,6 +2,14 @@
 
 All notable changes to this integration are documented here.
 
+## v1.3.0
+
+### Changed
+- **A Pulse's radio link counts as weak below -85 dBm and as critical below -90 dBm.** The defaults were -90 and -100 dBm, taken from what an 868 MHz receiver of this class can still hear. A day on which the link was bad showed that they came too late: the signal lay between -84 and -99 dBm for almost five hours, Tibber received nothing in five gaps of 17 to 118 minutes - and "below -90 dBm" was true for only 29 % of the polls inside those gaps, the first time nearly three minutes after the first gap had begun. "Below -85 dBm" was true for 85 % of them, two minutes before the first gap, and not once on five ordinary days. Critical was hardly ever reached at all. **An existing installation gets the new figures too**, wherever it still has the old ones; a threshold you set to something else stays as it is. Both can be changed as before, in the options and on each Pulse.
+
+### Fixed
+- **No false alarm after the bridge restarts.** For the first minutes after its start the bridge has no report from the Pulse yet and answers with a blank one: 0 V, 0 °C, no reading from the meter. The integration took it at its word - Status read `no_meter_data` although the Pulse was connected and Tibber got its figures, the battery read 0 %, and the zeros went into the history and the statistics of voltage, battery and temperature. That blank answer is left out now: battery, voltage and temperature read *unknown* until the Pulse's next report arrives, and Status judges by what it knows.
+
 ## v1.2.2
 
 ### Fixed

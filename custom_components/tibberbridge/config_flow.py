@@ -107,6 +107,9 @@ def _percent(minimum: int, maximum: int):
 class TibberBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
+    # 2: the radio thresholds' defaults moved from -90/-100 to -85/-90 dBm -
+    # see async_migrate_entry.
+    MINOR_VERSION = 2
 
     def __init__(self) -> None:
         self._reauth_entry: ConfigEntry | None = None

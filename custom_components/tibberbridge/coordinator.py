@@ -52,12 +52,25 @@ def battery_percent(volts: float | None) -> int | None:
     return round(max(0.0, min(1.0, share)) * 100)
 
 
+def empty_report(report: dict[str, Any]) -> bool:
+    """Whether a metrics answer is the blank one the bridge gives after it
+    has started, until the Pulse's next report arrives - minutes later. It
+    is all zeros: no report time, 0 V, 0 degrees, no reading counted. Taken
+    at its word, that is an empty battery and a Pulse that reads nothing."""
+    node = report.get("node") or {}
+    stamp = node.get("timestamp")
+    if not isinstance(stamp, (int, float)) or stamp <= 0:
+        return True
+    return not node.get("battery_voltage") and not node.get("node_uptime")
+
+
 @dataclass
 class BridgeData:
     status: dict[str, Any]
     nodes: dict[int, dict[str, Any]]
     # Keyed by node id. A node whose metrics could not be read keeps the
-    # last report that was.
+    # last report that was; one the bridge has no report of yet - it has
+    # just started - has none, and its figures are unknown.
     metrics: dict[int, dict[str, Any]] = field(default_factory=dict)
     # When this poll's answers arrived: the bridge gives ages and uptimes
     # in milliseconds relative to that moment. None while the bridge has not
@@ -123,7 +136,9 @@ class TibberBridgeCoordinator(DataUpdateCoordinator[BridgeData]):
             node_id = node["node_id"]
             by_id[node_id] = node
             try:
-                metrics[node_id] = await self.client.async_node_metrics(node_id)
+                report = await self.client.async_node_metrics(node_id)
+                if not empty_report(report):
+                    metrics[node_id] = report
             except TibberBridgeAuthError as err:
                 raise ConfigEntryAuthFailed from err
             except TibberBridgeError as err:

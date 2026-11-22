@@ -2444,7 +2444,7 @@
   // The integration's defaults, for a card that cannot read its entities.
   const SIGNAL_LIMITS = {
     wifi: { weak: -70, critical: -80 },
-    radio: { weak: -90, critical: -100 },
+    radio: { weak: -85, critical: -90 },
   };
 
   // A link's state by the integration's two thresholds: weak and
@@ -5041,7 +5041,7 @@
       // Each level row with its range, from the integration's thresholds.
       const ranges = {
         wifi: this._optionRange("wifi_weak", "wifi_critical", -70, -80),
-        radio: this._optionRange("radio_weak", "radio_critical", -90, -100),
+        radio: this._optionRange("radio_weak", "radio_critical", -85, -90),
         battery: this._optionRange("battery_warn", "battery_critical", 40, 20),
       };
       const fmt = (value) => numberFormat(this._hass, { maximumFractionDigits: 0 }).format(value).replace("-", "\u2212");

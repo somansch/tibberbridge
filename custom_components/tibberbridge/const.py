@@ -38,15 +38,21 @@ MIN_BATTERY_CRITICAL, MAX_BATTERY_CRITICAL = 1, 50
 # and the 868 MHz radio link to a Pulse, which carries much further at the
 # same figure. Wi-Fi: below -70 dBm an IoT device's link is fair at best,
 # below -80 dBm it is unreliable. Radio: the 868 MHz receivers of this
-# class hear down to about -105 to -110 dBm, so -90 dBm leaves a good
-# margin for fading and -100 dBm hardly any.
+# class hear down to about -105 to -110 dBm - yet a link measured over
+# hours at -87 to -97 dBm already lost reports on their way to Tibber, so
+# it is called weak from -85 dBm and critical from -90 dBm.
 # Key, default, smallest, largest.
 SIGNAL_THRESHOLDS = (
     ("wifi_weak", -70, -100, -40),
     ("wifi_critical", -80, -100, -40),
-    ("radio_weak", -90, -120, -50),
-    ("radio_critical", -100, -120, -50),
+    ("radio_weak", -85, -120, -50),
+    ("radio_critical", -90, -120, -50),
 )
+
+# The radio thresholds' defaults up to v1.2.2. An entry from then that still
+# holds them - written by the options dialog or a number entity, which store
+# every figure - is moved to today's when it is migrated.
+OLD_RADIO_DEFAULTS = {"radio_weak": -90, "radio_critical": -100}
 
 # What the Status sensor can say, in the order it is checked: a bridge that
 # does not answer makes every other question moot.

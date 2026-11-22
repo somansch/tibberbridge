@@ -109,8 +109,8 @@ Finding the bridge, at setup and after a move, needs Home Assistant's network di
 | Counts as disconnected after | 120 s | A Pulse that has not delivered a packet for this long is shown as disconnected. |
 | Battery low below | 40 % | The Status sensor reads `battery_low` while a Pulse on batteries is below this. 40 % is 2.9 V on the straight line the [Battery sensor](#created-entities) is worked out on. |
 | Battery critical below | 20 % | The Status sensor reads `battery_critical` while a Pulse on batteries is below this. 20 % is 2.7 V; every 10 % is 0.1 V. |
-| Radio signal weak below | -90 dBm | The Status sensor reads `radio_weak` and the card shows a Pulse's radio link in the warning colour below this. The 868 MHz link carries much further than Wi-Fi at the same figure. |
-| Radio signal critical below | -100 dBm | The Status sensor reads `radio_critical` and the card shows a Pulse's radio link in the problem colour below this. |
+| Radio signal weak below | -85 dBm | The Status sensor reads `radio_weak` and the card shows a Pulse's radio link in the warning colour below this. The 868 MHz link carries much further than Wi-Fi at the same figure. |
+| Radio signal critical below | -90 dBm | The Status sensor reads `radio_critical` and the card shows a Pulse's radio link in the problem colour below this. |
 
 All but the polling interval are also number entities, on the device they are about - the Wi-Fi thresholds on the bridge, the rest on every Pulse: an automation or a dashboard can change them, and either way the same option is set, taken over at once without reloading the entry. Whether a Pulse is connected is the Connected sensor's word everywhere, on the card too.
 

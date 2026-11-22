@@ -14,7 +14,13 @@ from homeassistant.helpers.typing import ConfigType
 
 from . import websocket
 from .bundle import CARD_RESOURCE_PATHS, async_install_blueprints, async_register_card
-from .const import DEFAULT_SCAN_INTERVAL, DOMAIN, SIGNAL_ENTRY_LOADED
+from .const import (
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    OLD_RADIO_DEFAULTS,
+    SIGNAL_ENTRY_LOADED,
+    SIGNAL_THRESHOLDS,
+)
 from .coordinator import TibberBridgeCoordinator
 from .lovelace_resource import async_unregister as async_unregister_resource
 
@@ -30,6 +36,29 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await async_register_card(hass)
     await async_install_blueprints(hass)
     websocket.async_register(hass)
+    return True
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """1.1 -> 1.2: the radio thresholds' new defaults reach an installation
+    that has the old ones. A figure that is not the old default was chosen
+    by the user and stays; so does one whose new default would put weak at
+    or below critical."""
+    if entry.version > 1:
+        return False
+    if entry.minor_version < 2:
+        defaults = {key: default for key, default, *_ in SIGNAL_THRESHOLDS}
+        options = dict(entry.options)
+        moved = {
+            key: defaults[key]
+            for key, old in OLD_RADIO_DEFAULTS.items()
+            if options.get(key, old) == old
+        }
+        after = {**{key: options.get(key, defaults[key]) for key in OLD_RADIO_DEFAULTS}, **moved}
+        if after["radio_weak"] > after["radio_critical"]:
+            for key in moved:
+                options[key] = moved[key]
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
     return True
 
 
