@@ -2,6 +2,11 @@
 
 All notable changes to this integration are documented here.
 
+## v1.3.1
+
+### Fixed
+- **No more deprecation warnings under Home Assistant 2026.12.** Home Assistant 2026.12 changed what a device's description is in its code, and reports the old way of filling it in as deprecated - four warnings per start, for the bridge and for each Pulse. The integration now builds the description the way that works in both the new and the older versions. Nothing changes for the devices or their entities.
+
 ## v1.3.0
 
 ### Changed

@@ -206,7 +206,7 @@ class TibberBridgeCoordinator(DataUpdateCoordinator[BridgeData]):
         """Registers the bridge before any entity does, so that the Pulse
         devices can point at it by registry id."""
         device = dr.async_get(self.hass).async_get_or_create(
-            config_entry_id=self.entry.entry_id, **self.bridge_device
+            config_entry_id=self.entry.entry_id, **self._bridge_device_fields()
         )
         self.bridge_device_id = device.id
 
@@ -245,23 +245,29 @@ class TibberBridgeCoordinator(DataUpdateCoordinator[BridgeData]):
             if device and device.sw_version != version:
                 registry.async_update_device(device.id, sw_version=version)
 
-    @property
-    def bridge_device(self) -> DeviceInfo:
+    def _bridge_device_fields(self) -> dict[str, Any]:
+        """The bridge's device as plain fields: a device info is a dataclass
+        since Home Assistant 2026.12 and can no longer be unpacked or
+        written to by key."""
         status = self.data.status if self.data else {}
         mac = self.entry.unique_id or ""
-        info = DeviceInfo(
-            identifiers={(DOMAIN, self.entry.entry_id)},
-            name=self.entry.title,
-            manufacturer=MANUFACTURER,
-            model=MODEL_BRIDGE,
-            configuration_url=self.client.base_url,
-        )
+        fields: dict[str, Any] = {
+            "identifiers": {(DOMAIN, self.entry.entry_id)},
+            "name": self.entry.title,
+            "manufacturer": MANUFACTURER,
+            "model": MODEL_BRIDGE,
+            "configuration_url": self.client.base_url,
+        }
         # Left out rather than emptied while the bridge has not answered.
         if version := self._bridge_versions(status):
-            info["sw_version"] = version
+            fields["sw_version"] = version
         if is_mac(mac):
-            info["connections"] = {(CONNECTION_NETWORK_MAC, format_mac(mac))}
-        return info
+            fields["connections"] = {(CONNECTION_NETWORK_MAC, format_mac(mac))}
+        return fields
+
+    @property
+    def bridge_device(self) -> DeviceInfo:
+        return DeviceInfo(**self._bridge_device_fields())
 
     def node_device(self, node_id: int) -> DeviceInfo:
         node = self.data.nodes.get(node_id, {}) if self.data else {}
@@ -270,17 +276,17 @@ class TibberBridgeCoordinator(DataUpdateCoordinator[BridgeData]):
         name = model
         if self.data and len(self.data.nodes) > 1:
             name = f"{model} {node_id}"
-        info = DeviceInfo(
-            identifiers={(DOMAIN, eui)},
-            name=name,
-            manufacturer=MANUFACTURER,
-            model=model,
-            model_id=node.get("product_model") or None,
-            serial_number=node.get("eui") or None,
-            sw_version=node.get("version") or None,
-        )
+        fields: dict[str, Any] = {
+            "identifiers": {(DOMAIN, eui)},
+            "name": name,
+            "manufacturer": MANUFACTURER,
+            "model": model,
+            "model_id": node.get("product_model") or None,
+            "serial_number": node.get("eui") or None,
+            "sw_version": node.get("version") or None,
+        }
         if VIA_DEVICE_ID and self.bridge_device_id:
-            info["via_device_id"] = self.bridge_device_id
+            fields["via_device_id"] = self.bridge_device_id
         else:
-            info["via_device"] = (DOMAIN, self.entry.entry_id)
-        return info
+            fields["via_device"] = (DOMAIN, self.entry.entry_id)
+        return DeviceInfo(**fields)
