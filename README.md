@@ -6,8 +6,7 @@
 [![License](https://img.shields.io/github/license/somansch/tibberbridge?style=for-the-badge)](https://github.com/somansch/tibberbridge/blob/main/LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/somansch/tibberbridge/total?style=for-the-badge&label=Downloads)](https://github.com/somansch/tibberbridge/releases)
 [![Downloads latest](https://img.shields.io/github/downloads/somansch/tibberbridge/latest/total?style=for-the-badge&label=Downloads%20latest)](https://github.com/somansch/tibberbridge/releases/latest)
-[![Version](https://img.shields.io/github/v/release/somansch/tibberbridge?style=for-the-badge&label=Version&color=e83ef7)](https://github.com/somansch/tibberbridge/releases/latest)
-<!-- ha-marketplace:exclude-end -->
+[![Version](https://img.shields.io/github/v/release/somansch/tibberbridge?style=for-the-badge&label=Version&color=e83ef7)](https://github.com/somansch/tibberbridge/releases/latest) <!-- ha-marketplace:exclude-end -->
 [![Buy me a coffee](https://img.shields.io/badge/-Buy%20me%20a%20%E2%98%95%2F%F0%9F%8D%BA-ff6b6b?style=for-the-badge&logo=buymeacoffee&logoColor=white)](https://buymeacoffee.com/ou4lgpvlju)
 
 > **Unofficial.** Not affiliated with, endorsed by or supported by Tibber. "Tibber" and its logo are trademarks of Tibber AS.
