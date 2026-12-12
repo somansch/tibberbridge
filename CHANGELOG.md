@@ -2,6 +2,16 @@
 
 All notable changes to this integration are documented here.
 
+## v1.3.2
+
+No change to the integration or the card - this version brings the new website and the shorter README to the Marketplace.
+
+### Added
+- **A website with the documentation and a live demo of the card.** At [somansch.github.io/tibberbridge](https://somansch.github.io/tibberbridge/) you can try the card and its visual editor in the browser, on a made-up bridge and Pulse, before installing anything. The documentation moved there too, in the five languages of the integration.
+
+### Changed
+- **The README is short now.** It keeps the overview, the quick start and the installation, and links to the website for everything else. A new badge in the header leads there.
+
 ## v1.3.1
 
 ### Fixed
@@ -69,4 +79,4 @@ The blueprint needs Home Assistant 2024.12, as the integration does, and now say
 
 ## v1.0.0
 
-Initial release: the Tibber Bridge's own status read from its local web server - online, connection to Tibber, Wi-Fi, firmware - and, for every Pulse paired to it, the battery voltage and charge, the temperature, the radio link and whether it reads the meter; a Status sensor that says what is wrong, the Status Alerts blueprint, and a dashboard card of its own. Everything it does is described in the [README](README.md).
+Initial release: the Tibber Bridge's own status read from its local web server - online, connection to Tibber, Wi-Fi, firmware - and, for every Pulse paired to it, the battery voltage and charge, the temperature, the radio link and whether it reads the meter; a Status sensor that says what is wrong, the Status Alerts blueprint, and a dashboard card of its own. Everything it does is described in the [documentation](https://somansch.github.io/tibberbridge/docs/).
