@@ -1,0 +1,157 @@
+{
+  "meta": {
+    "title": "Tibber Bridge für Home Assistant",
+    "description": "Die Dashboard-Karte der Tibber-Bridge-Integration für Home Assistant ausprobieren: die echte Karte, gespeist von einer simulierten Bridge mit Pulse."
+  },
+  "nav": {
+    "label": "Abschnitte",
+    "try": "Karte live ausprobieren",
+    "install": "Installation",
+    "theme": "Zwischen hell und dunkel wechseln",
+    "language": "Sprache dieser Seite",
+    "docs": "Dokumentation"
+  },
+  "suggest": {
+    "text": "Diese Seite gibt es auch auf Deutsch.",
+    "go": "Wechseln",
+    "close": "Schließen"
+  },
+  "hero": {
+    "eyebrow": "Integration für Home Assistant",
+    "title_before": "Deine Tibber Bridge und dein Pulse, ",
+    "title_em": "im Blick",
+    "title_after": " aus dem eigenen Netz.",
+    "lede": "Ob die Bridge online ist und Tibber erreicht, wie gut ihr WLAN und die Funkstrecke sind und wie voll die Batterien des Pulse sind – gelesen von der Bridge selbst, mit einer Karte, die alles zeigt.",
+    "marketplace": "Im Marketplace öffnen",
+    "reasons": [
+      [
+        "2 × AA",
+        "Batterien rechtzeitig wechseln",
+        "Die Batteriespannung des Pulse und ein geschätzter Ladestand sind Sensoren, mit eigener Warn- und kritischer Schwelle. Die Karte zeichnet den Verlauf seit dem letzten Wechsel."
+      ],
+      [
+        "1 Sensor",
+        "Sofort erfahren, wenn etwas ausfällt",
+        "Ein Status-Sensor sagt, was nicht stimmt: Die Bridge antwortet nicht, keine Verbindung zu Tibber, ein Pulse, den die Bridge nicht mehr hört, oder einer, der nichts vom Zähler liest."
+      ],
+      [
+        "dBm",
+        "Sehen, wie gut die Verbindungen sind",
+        "Das WLAN der Bridge und die 868-MHz-Funkstrecke zum Pulse in dBm, jeweils mit Schwellen, die die Karte einfärben und in den Status-Sensor eingehen."
+      ],
+      [
+        "LAN",
+        "Nichts verlässt das Haus",
+        "Alles kommt vom eigenen Webserver der Bridge in deinem Netz. Es braucht kein Cloud-Konto und kein Token."
+      ],
+      [
+        "0 YAML",
+        "Meldungen per Blueprint",
+        "Der mitgelieferte Blueprint „Status Alerts“ macht aus dem Status-Sensor eine Push-Nachricht, eine Sprachansage oder was du ohnehin nutzt."
+      ],
+      [
+        "3 Formate",
+        "Eine Karte, die beide Geräte zeichnet",
+        "Der Weg vom Internet über die Bridge zum Pulse, beide Geräte gezeichnet, ihre Leuchten blinken wie die echten. Eingerichtet im visuellen Editor."
+      ]
+    ]
+  },
+  "playground": {
+    "eyebrow": "Ausprobieren",
+    "title": "Verändere sie. Störe sie. Sie sagt dir, was los ist.",
+    "text": "Links ist der eigene visuelle Editor der Karte, mit jeder Option, die sie hat – ohne YAML und ohne card-mod. Der zweite Reiter ist die Bridge: was an ihr ausfallen kann, die Batterie des Pulse und die beiden Signale.",
+    "tab_editor": "Karteneditor",
+    "tab_station": "Bridge und Pulse",
+    "editor_hint": "Das ist der Editor der Karte, wie Home Assistant ihn zeigt. Hochgeladene Bilder bleiben in deinem Browser.",
+    "wrong": "Was nicht stimmt",
+    "battery": "Batterie des Pulse",
+    "power": "Stromversorgung des Pulse",
+    "power_battery": "Batterien",
+    "power_usb": "USB",
+    "wifi": "WLAN der Bridge",
+    "radio": "Funkstrecke zum Pulse",
+    "thresholds": "Die Schwellen sind die Vorgaben der Integration: Batterie schwach unter 40 % und kritisch unter 20 %, WLAN schwach unter -70 dBm und kritisch unter -80 dBm, Funk schwach unter -85 dBm und kritisch unter -90 dBm.",
+    "ha_language": "Sprache von Home Assistant",
+    "tip": "Klicke auf einen Teil der Karte: In Home Assistant öffnet das seine Entität.",
+    "yaml_head": "Was das Dashboard speichert",
+    "reset": "Zurücksetzen",
+    "copy": "Kopieren",
+    "yaml_note": "Nur was du geändert hast. Alles andere folgt den Vorgaben der Karte, damit eine spätere Version sie verbessern kann.",
+    "note": "Die Karte auf dieser Seite ist die Datei, die die Integration ausliefert. Nur die Bridge und der Pulse dahinter sind ausgedacht."
+  },
+  "scenarios": {
+    "ok": [
+      "Nichts",
+      "Die Bridge antwortet, Tibber ist erreichbar, der Pulse sendet."
+    ],
+    "bridge_offline": [
+      "Bridge offline",
+      "Die Bridge antwortet nicht. Was sie melden würde, ist unbekannt."
+    ],
+    "cloud_offline": [
+      "Keine Verbindung zu Tibber",
+      "Die Bridge ist im WLAN, erreicht aber den Tibber-Server nicht."
+    ],
+    "pulse_disconnected": [
+      "Pulse stumm",
+      "Die Bridge hört nichts vom Pulse."
+    ],
+    "no_meter_data": [
+      "Keine Zählerdaten",
+      "Der Pulse ist verbunden, liest aber nichts vom Zähler."
+    ],
+    "updating": [
+      "Firmware-Update",
+      "Die Bridge installiert ein Firmware-Update."
+    ]
+  },
+  "install": {
+    "eyebrow": "Installation",
+    "title": "Vier Schritte bis zur Karte.",
+    "steps": [
+      [
+        "Webserver der Bridge einschalten",
+        "Einmalig, im eigenen Access-Point-Modus der Bridge. Er bleibt an."
+      ],
+      [
+        "Integration installieren",
+        "Über den Marketplace (HACS) oder von Hand. Danach Home Assistant neu starten."
+      ],
+      [
+        "Integration hinzufügen",
+        "{settings} → {devices_services}: Home Assistant findet die Bridge von selbst. Gib den Benutzernamen admin und das Passwort ein, das auf der Bridge steht."
+      ],
+      [
+        "Karte aufs Dashboard legen",
+        "{add_card} → Tibber Bridge. Alles auf dieser Seite stellst du in ihrem visuellen Editor ein."
+      ]
+    ],
+    "docs": "Dokumentation lesen"
+  },
+  "foot": {
+    "unofficial": "Inoffiziell.",
+    "disclaimer": "Nicht mit Tibber verbunden, von Tibber weder unterstützt noch empfohlen. „Tibber“ und das Logo sind Marken der Tibber AS.",
+    "simulated": "Die Bridge und der Pulse auf dieser Seite sind simuliert. Keine Daten verlassen deinen Browser."
+  },
+  "toast": {
+    "hint": "In Home Assistant öffnet das die Entität mit ihrem Verlauf.",
+    "close": "Schließen"
+  },
+  "client": {
+    "copied": "Kopiert"
+  },
+  "docs": {
+    "groups": {
+      "start": "Erste Schritte",
+      "features": "Funktionen",
+      "entities": "Entitäten",
+      "automations": "Automationen",
+      "card": "Dashboard-Karte",
+      "help": "Hilfe"
+    },
+    "menu": "Dokumentation",
+    "on_this_page": "Auf dieser Seite",
+    "prev": "Zurück",
+    "next": "Weiter"
+  }
+}

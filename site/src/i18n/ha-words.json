@@ -1,0 +1,92 @@
+{
+  "en": {
+    "actions": {
+      "default": "Default",
+      "more-info": "More info",
+      "navigate": "Navigate",
+      "none": "Nothing",
+      "perform-action": "Perform action",
+      "toggle": "Toggle",
+      "url": "URL"
+    },
+    "settings": "Settings",
+    "devices_services": "Devices & services",
+    "add_integration": "Add integration",
+    "add_card": "Add card",
+    "navigation_path": "Navigation path",
+    "url_path": "URL path",
+    "action": "Action"
+  },
+  "de": {
+    "actions": {
+      "default": "Standard",
+      "more-info": "Detailansicht",
+      "navigate": "Navigieren",
+      "none": "Nichts",
+      "perform-action": "Aktion ausführen",
+      "toggle": "Umschalten",
+      "url": "URL"
+    },
+    "settings": "Einstellungen",
+    "devices_services": "Geräte & Dienste",
+    "add_integration": "Integration hinzufügen",
+    "add_card": "Karte hinzufügen",
+    "navigation_path": "Navigationspfad",
+    "url_path": "URL-Pfad",
+    "action": "Aktion"
+  },
+  "nb": {
+    "actions": {
+      "default": "Standard",
+      "more-info": "Mer info",
+      "navigate": "Navigere",
+      "none": "Ingenting",
+      "perform-action": "Utfør handling",
+      "toggle": "Veksle",
+      "url": "URL"
+    },
+    "settings": "Innstillinger",
+    "devices_services": "Enheter og tjenester",
+    "add_integration": "Legg til integrasjon",
+    "add_card": "Legg til kort",
+    "navigation_path": "Navigasjonsbane",
+    "url_path": "URL-bane",
+    "action": "Handling"
+  },
+  "sv": {
+    "actions": {
+      "default": "Standard",
+      "more-info": "Mer information",
+      "navigate": "Navigera",
+      "none": "Ingenting",
+      "perform-action": "Utför åtgärd",
+      "toggle": "Växla",
+      "url": "URL"
+    },
+    "settings": "Inställningar",
+    "devices_services": "Enheter och tjänster",
+    "add_integration": "Lägg till integration",
+    "add_card": "Lägg till kort",
+    "navigation_path": "Sökväg",
+    "url_path": "URL-sökväg",
+    "action": "Åtgärd"
+  },
+  "nl": {
+    "actions": {
+      "default": "Standaard",
+      "more-info": "Meer informatie",
+      "navigate": "Navigeer",
+      "none": "Niets",
+      "perform-action": "Voer actie uit",
+      "toggle": "Omschakelen",
+      "url": "URL"
+    },
+    "settings": "Instellingen",
+    "devices_services": "Apparaten en diensten",
+    "add_integration": "Integratie toevoegen",
+    "add_card": "Kaart toevoegen",
+    "navigation_path": "Navigatiepad",
+    "url_path": "URL-pad",
+    "action": "Actie"
+  }
+}

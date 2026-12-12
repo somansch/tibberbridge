@@ -1,0 +1,157 @@
+{
+  "meta": {
+    "title": "Tibber Bridge for Home Assistant",
+    "description": "Prøv dashbordkortet til Tibber Bridge-integrasjonen for Home Assistant: det ekte kortet, matet av en simulert bridge og Pulse."
+  },
+  "nav": {
+    "label": "Seksjoner",
+    "try": "Prøv kortet live",
+    "install": "Installasjon",
+    "theme": "Bytt mellom lyst og mørkt",
+    "language": "Språket på denne siden",
+    "docs": "Dokumentasjon"
+  },
+  "suggest": {
+    "text": "Denne siden finnes også på norsk.",
+    "go": "Bytt",
+    "close": "Lukk"
+  },
+  "hero": {
+    "eyebrow": "Integrasjon for Home Assistant",
+    "title_before": "Din Tibber Bridge og Pulse, ",
+    "title_em": "overvåket",
+    "title_after": " fra ditt eget nettverk.",
+    "lede": "Om bridgen er online og har kontakt med Tibber, hvordan det står til med Wi-Fi-et og radioforbindelsen, og hvor fulle batteriene i Pulsen er – lest fra bridgen selv, med et kort som viser alt sammen.",
+    "marketplace": "Åpne i Marketplace",
+    "reasons": [
+      [
+        "2 × AA",
+        "Bytt batteriene i tide",
+        "Pulsens batterispenning og et anslått batterinivå er sensorer, med en varslingsterskel og en kritisk terskel du selv setter. Kortet tegner batteriets forløp siden du sist byttet."
+      ],
+      [
+        "1 sensor",
+        "Få beskjed med en gang noe svikter",
+        "Én Status-sensor sier hva som er galt: bridgen svarer ikke, ingen tilkobling til Tibber, en Pulse bridgen ikke lenger hører, eller en som ikke leser noe fra måleren."
+      ],
+      [
+        "dBm",
+        "Se hvordan forbindelsene har det",
+        "Bridgens Wi-Fi og Pulsens 868 MHz-radioforbindelse i dBm, hver med terskler som farger kortet og mater Status-sensoren."
+      ],
+      [
+        "LAN",
+        "Ingenting forlater huset",
+        "Alt kommer fra bridgens egen webserver i nettverket ditt. Du trenger verken skykonto eller token."
+      ],
+      [
+        "0 YAML",
+        "Varsler fra en blueprint",
+        "Den medfølgende blueprinten Status Alerts gjør Status-sensoren om til et pushvarsel, en opplest melding eller det du ellers bruker fra før."
+      ],
+      [
+        "3 formater",
+        "Et kort som tegner begge enhetene",
+        "Veien fra internett via bridgen til Pulsen, med begge enhetene tegnet og lysene blinkende slik de ekte gjør. Settes opp i en visuell editor."
+      ]
+    ]
+  },
+  "playground": {
+    "eyebrow": "Lekeplass",
+    "title": "Endre det. Ødelegg det. Se det si fra.",
+    "text": "Til venstre er kortets egen visuelle editor, med alle alternativene det har – uten YAML og uten card-mod. Den andre fanen er bridgen: hva som kan gå galt med den, Pulsens batteri og de to signalene.",
+    "tab_editor": "Korteditor",
+    "tab_station": "Bridge og Pulse",
+    "editor_hint": "Dette er kortets egen editor, slik Home Assistant viser den. Bilder du laster opp, blir i nettleseren din.",
+    "wrong": "Hva som er galt",
+    "battery": "Pulsens batteri",
+    "power": "Pulsens strøm",
+    "power_battery": "Batterier",
+    "power_usb": "USB",
+    "wifi": "Bridgens Wi-Fi",
+    "radio": "Radioforbindelse til Pulsen",
+    "thresholds": "Tersklene er integrasjonens standardverdier: batteri lavt under 40 % og kritisk under 20 %, Wi-Fi svakt under -70 dBm og kritisk under -80 dBm, radiosignal svakt under -85 dBm og kritisk under -90 dBm.",
+    "ha_language": "Språket i Home Assistant",
+    "tip": "Klikk på en del av kortet: i Home Assistant åpner det entiteten til den delen.",
+    "yaml_head": "Det dashbordet lagrer",
+    "reset": "Tilbakestill",
+    "copy": "Kopier",
+    "yaml_note": "Bare det du har endret. Alt annet følger kortets standarder, så en senere versjon kan forbedre dem.",
+    "note": "Kortet på denne siden er filen integrasjonen leverer. Bare bridgen og Pulsen bak det er oppdiktet."
+  },
+  "scenarios": {
+    "ok": [
+      "Ingenting",
+      "Bridgen svarer, Tibber kan nås, Pulsen sender."
+    ],
+    "bridge_offline": [
+      "Bridge offline",
+      "Bridgen svarer ikke. Ingenting av det den ville fortalt, er kjent."
+    ],
+    "cloud_offline": [
+      "Ingen tilkobling til Tibber",
+      "Bridgen er på Wi-Fi, men når ikke Tibber-serveren."
+    ],
+    "pulse_disconnected": [
+      "Pulse stille",
+      "Bridgen hører ingenting fra Pulsen."
+    ],
+    "no_meter_data": [
+      "Ingen data fra måleren",
+      "Pulsen er tilkoblet, men leser ingenting fra måleren."
+    ],
+    "updating": [
+      "Fastvareoppdatering",
+      "Bridgen installerer en fastvareoppdatering."
+    ]
+  },
+  "install": {
+    "eyebrow": "Installer",
+    "title": "Fire steg til kortet.",
+    "steps": [
+      [
+        "Slå på bridgens webserver",
+        "Én gang, i bridgens egen tilgangspunktmodus. Den blir stående på."
+      ],
+      [
+        "Installer integrasjonen",
+        "Via Marketplace (HACS), eller for hånd. Start deretter Home Assistant på nytt."
+      ],
+      [
+        "Legg til integrasjonen",
+        "{settings} → {devices_services}: Home Assistant finner bridgen av seg selv. Skriv inn brukernavnet admin og passordet som står trykt på bridgen."
+      ],
+      [
+        "Sett kortet på et dashbord",
+        "{add_card} → Tibber Bridge. Alt på denne siden stilles inn i kortets visuelle editor."
+      ]
+    ],
+    "docs": "Les dokumentasjonen"
+  },
+  "foot": {
+    "unofficial": "Uoffisiell.",
+    "disclaimer": "Ikke tilknyttet, godkjent av eller støttet av Tibber. «Tibber» og logoen er varemerker som tilhører Tibber AS.",
+    "simulated": "Bridgen og Pulsen på denne siden er simulert. Ingen data forlater nettleseren din."
+  },
+  "toast": {
+    "hint": "I Home Assistant åpner dette entiteten med historikken.",
+    "close": "Lukk"
+  },
+  "client": {
+    "copied": "Kopiert"
+  },
+  "docs": {
+    "groups": {
+      "start": "Kom i gang",
+      "features": "Funksjoner",
+      "entities": "Entiteter",
+      "automations": "Automasjoner",
+      "card": "Dashbordkort",
+      "help": "Hjelp"
+    },
+    "menu": "Dokumentasjon",
+    "on_this_page": "På denne siden",
+    "prev": "Forrige",
+    "next": "Neste"
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "meta": {
+    "title": "Tibber Bridge for Home Assistant",
+    "description": "Try the dashboard card of the Tibber Bridge integration for Home Assistant: the real card, fed by a simulated bridge and Pulse."
+  },
+  "nav": {
+    "label": "Sections",
+    "try": "Try the card live",
+    "install": "Installation",
+    "theme": "Switch between light and dark",
+    "language": "Language of this page",
+    "docs": "Documentation"
+  },
+  "suggest": {
+    "text": "This page is also available in English.",
+    "go": "Switch",
+    "close": "Close"
+  },
+  "hero": {
+    "eyebrow": "Home Assistant integration",
+    "title_before": "Your Tibber Bridge and Pulse, ",
+    "title_em": "watched",
+    "title_after": " from your own network.",
+    "lede": "Whether the bridge is online and talking to Tibber, how its Wi-Fi and the radio link are doing, and how full the Pulse's batteries are – read from the bridge itself, with a card that shows it all.",
+    "marketplace": "Open in the Marketplace",
+    "reasons": [
+      [
+        "2 × AA",
+        "Change the batteries in time",
+        "The Pulse's battery voltage and an estimated charge are sensors, with a warning and a critical threshold of your own. The card draws the battery's course since you last changed them."
+      ],
+      [
+        "1 sensor",
+        "Told the moment something breaks",
+        "One Status sensor says what is wrong: the bridge not answering, no connection to Tibber, a Pulse the bridge no longer hears, or one that reads nothing from the meter."
+      ],
+      [
+        "dBm",
+        "See how the links are doing",
+        "The bridge's Wi-Fi and the Pulse's 868 MHz radio link in dBm, each with thresholds that colour the card and feed the Status sensor."
+      ],
+      [
+        "LAN",
+        "Nothing leaves the house",
+        "Everything comes from the bridge's own web server on your network. No cloud account and no token are needed."
+      ],
+      [
+        "0 YAML",
+        "Alerts from a blueprint",
+        "The bundled Status Alerts blueprint turns the Status sensor into a push notification, a spoken announcement or whatever you already use."
+      ],
+      [
+        "3 formats",
+        "A card that draws both devices",
+        "The way from the internet over the bridge to the Pulse, with both devices drawn and their lights blinking as the real ones do. Set up in a visual editor."
+      ]
+    ]
+  },
+  "playground": {
+    "eyebrow": "Playground",
+    "title": "Change it. Break it. Watch it tell you.",
+    "text": "On the left is the card's own visual editor, with every option it has – no YAML and no card-mod. The second tab is the bridge: what can go wrong with it, the Pulse's battery and the two signals.",
+    "tab_editor": "Card editor",
+    "tab_station": "Bridge and Pulse",
+    "editor_hint": "This is the card's own editor, as Home Assistant shows it. Uploaded images stay in your browser.",
+    "wrong": "What is wrong",
+    "battery": "Pulse battery",
+    "power": "Pulse power",
+    "power_battery": "Batteries",
+    "power_usb": "USB",
+    "wifi": "Bridge Wi-Fi",
+    "radio": "Radio link to the Pulse",
+    "thresholds": "The thresholds are the integration's defaults: battery low below 40 % and critical below 20 %, Wi-Fi weak below -70 dBm and critical below -80 dBm, radio weak below -85 dBm and critical below -90 dBm.",
+    "ha_language": "Home Assistant's language",
+    "tip": "Click a part of the card: in Home Assistant that opens its entity.",
+    "yaml_head": "What the dashboard stores",
+    "reset": "Reset",
+    "copy": "Copy",
+    "yaml_note": "Only what you changed. Everything else follows the card's defaults, so a later version can improve them.",
+    "note": "The card on this page is the file the integration ships. Only the bridge and the Pulse behind it are made up."
+  },
+  "scenarios": {
+    "ok": [
+      "Nothing",
+      "The bridge answers, Tibber is reachable, the Pulse sends."
+    ],
+    "bridge_offline": [
+      "Bridge offline",
+      "The bridge does not answer. Nothing it would tell is known."
+    ],
+    "cloud_offline": [
+      "No Tibber connection",
+      "The bridge is on the Wi-Fi but cannot reach the Tibber server."
+    ],
+    "pulse_disconnected": [
+      "Pulse silent",
+      "The bridge hears nothing from the Pulse."
+    ],
+    "no_meter_data": [
+      "No meter data",
+      "The Pulse is connected but reads nothing from the meter."
+    ],
+    "updating": [
+      "Firmware update",
+      "The bridge is installing a firmware update."
+    ]
+  },
+  "install": {
+    "eyebrow": "Install",
+    "title": "Four steps to the card.",
+    "steps": [
+      [
+        "Switch the bridge's web server on",
+        "Once, in the bridge's own access-point mode. It stays on."
+      ],
+      [
+        "Install the integration",
+        "Through the Marketplace (HACS), or by hand. Then restart Home Assistant."
+      ],
+      [
+        "Add the integration",
+        "{settings} → {devices_services}: Home Assistant finds the bridge by itself. Enter the username admin and the password printed on the bridge."
+      ],
+      [
+        "Put the card on a dashboard",
+        "{add_card} → Tibber Bridge. Everything on this page is set in its visual editor."
+      ]
+    ],
+    "docs": "Read the documentation"
+  },
+  "foot": {
+    "unofficial": "Unofficial.",
+    "disclaimer": "Not affiliated with, endorsed by or supported by Tibber. “Tibber” and its logo are trademarks of Tibber AS.",
+    "simulated": "The bridge and the Pulse on this page are simulated. No data leaves your browser."
+  },
+  "toast": {
+    "hint": "In Home Assistant this opens the entity with its history.",
+    "close": "Close"
+  },
+  "client": {
+    "copied": "Copied"
+  },
+  "docs": {
+    "groups": {
+      "start": "Getting started",
+      "features": "Features",
+      "entities": "Entities",
+      "automations": "Automations",
+      "card": "Dashboard card",
+      "help": "Help"
+    },
+    "menu": "Documentation",
+    "on_this_page": "On this page",
+    "prev": "Previous",
+    "next": "Next"
+  }
+}

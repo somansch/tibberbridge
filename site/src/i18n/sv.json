@@ -1,0 +1,157 @@
+{
+  "meta": {
+    "title": "Tibber Bridge för Home Assistant",
+    "description": "Prova dashboardkortet från Tibber Bridge-integrationen för Home Assistant: det riktiga kortet, matat av en simulerad Bridge och Pulse."
+  },
+  "nav": {
+    "label": "Avsnitt",
+    "try": "Prova kortet live",
+    "install": "Installation",
+    "theme": "Växla mellan ljust och mörkt",
+    "language": "Språk för den här sidan",
+    "docs": "Dokumentation"
+  },
+  "suggest": {
+    "text": "Den här sidan finns också på svenska.",
+    "go": "Byt",
+    "close": "Stäng"
+  },
+  "hero": {
+    "eyebrow": "Integration för Home Assistant",
+    "title_before": "Din Tibber Bridge och Pulse, ",
+    "title_em": "under uppsikt",
+    "title_after": " från ditt eget nätverk.",
+    "lede": "Om Bridgen är online och har kontakt med Tibber, hur dess Wi-Fi och radiolänken mår och hur fulla batterierna i Pulse är – avläst från Bridgen själv, med ett kort som visar alltihop.",
+    "marketplace": "Öppna i Marketplace",
+    "reasons": [
+      [
+        "2 × AA",
+        "Byt batterierna i tid",
+        "Batterispänningen i Pulse och en uppskattad laddning är sensorer, med en varningsgräns och en kritisk gräns som du själv bestämmer. Kortet ritar batteriets förlopp sedan du senast bytte dem."
+      ],
+      [
+        "1 sensor",
+        "Få veta direkt när något går sönder",
+        "En enda Status-sensor säger vad som är fel: Bridgen svarar inte, ingen anslutning till Tibber, en Pulse som Bridgen inte längre hör, eller en som inte läser något från mätaren."
+      ],
+      [
+        "dBm",
+        "Se hur länkarna mår",
+        "Bridgens Wi-Fi och 868 MHz-radiolänken till Pulse i dBm, var och en med gränser som färgar kortet och styr Status-sensorn."
+      ],
+      [
+        "LAN",
+        "Ingenting lämnar huset",
+        "Allt kommer från Bridgens egen webbserver i ditt nätverk. Inget molnkonto och ingen token behövs."
+      ],
+      [
+        "0 YAML",
+        "Aviseringar från en blueprint",
+        "Den medföljande blueprinten Status Alerts gör Status-sensorn till en pushnotis, ett uppläst meddelande eller vad du nu redan använder."
+      ],
+      [
+        "3 format",
+        "Ett kort som ritar båda enheterna",
+        "Vägen från internet via Bridgen till Pulse, med båda enheterna ritade och lamporna blinkande precis som på de riktiga. Ställs in i en visuell redigerare."
+      ]
+    ]
+  },
+  "playground": {
+    "eyebrow": "Testa själv",
+    "title": "Ändra det. Ha sönder det. Se hur det säger till.",
+    "text": "Till vänster finns kortets egen visuella redigerare, med alla alternativ det har – ingen YAML och ingen card-mod. Den andra fliken är Bridgen: vad som kan gå fel med den, batteriet i Pulse och de två signalerna.",
+    "tab_editor": "Kortredigerare",
+    "tab_station": "Bridge och Pulse",
+    "editor_hint": "Det här är kortets egen redigerare, så som Home Assistant visar den. Uppladdade bilder stannar i din webbläsare.",
+    "wrong": "Vad som är fel",
+    "battery": "Batteriet i Pulse",
+    "power": "Strömförsörjning för Pulse",
+    "power_battery": "Batterier",
+    "power_usb": "USB",
+    "wifi": "Bridgens Wi-Fi",
+    "radio": "Radiolänk till Pulse",
+    "thresholds": "Gränserna är integrationens standardvärden: batteri lågt under 40 % och kritiskt under 20 %, Wi-Fi svagt under -70 dBm och kritiskt under -80 dBm, radiosignal svag under -85 dBm och kritisk under -90 dBm.",
+    "ha_language": "Språk i Home Assistant",
+    "tip": "Klicka på en del av kortet: i Home Assistant öppnar det delens entitet.",
+    "yaml_head": "Vad dashboarden sparar",
+    "reset": "Återställ",
+    "copy": "Kopiera",
+    "yaml_note": "Bara det du har ändrat. Allt annat följer kortets standardvärden, så att en senare version kan förbättra dem.",
+    "note": "Kortet på den här sidan är filen som integrationen levererar. Bara Bridgen och Pulse bakom det är påhittade."
+  },
+  "scenarios": {
+    "ok": [
+      "Ingenting",
+      "Bridgen svarar, Tibber kan nås, Pulse skickar."
+    ],
+    "bridge_offline": [
+      "Bridgen offline",
+      "Bridgen svarar inte. Det den skulle ha berättat är okänt."
+    ],
+    "cloud_offline": [
+      "Ingen anslutning till Tibber",
+      "Bridgen är ansluten till Wi-Fi men når inte Tibber-servern."
+    ],
+    "pulse_disconnected": [
+      "Pulse tyst",
+      "Bridgen hör ingenting från Pulse."
+    ],
+    "no_meter_data": [
+      "Ingen data från mätaren",
+      "Pulse är ansluten men läser ingenting från mätaren."
+    ],
+    "updating": [
+      "Firmwareuppdatering",
+      "Bridgen installerar en firmwareuppdatering."
+    ]
+  },
+  "install": {
+    "eyebrow": "Installera",
+    "title": "Fyra steg till kortet.",
+    "steps": [
+      [
+        "Slå på Bridgens webbserver",
+        "En gång, i Bridgens eget åtkomstpunktsläge. Den förblir påslagen."
+      ],
+      [
+        "Installera integrationen",
+        "Via Marketplace (HACS) eller för hand. Starta sedan om Home Assistant."
+      ],
+      [
+        "Lägg till integrationen",
+        "{settings} → {devices_services}: Home Assistant hittar Bridgen av sig själv. Ange användarnamnet admin och lösenordet som är tryckt på Bridgen."
+      ],
+      [
+        "Lägg kortet på en dashboard",
+        "{add_card} → Tibber Bridge. Allt på den här sidan ställs in i kortets visuella redigerare."
+      ]
+    ],
+    "docs": "Läs dokumentationen"
+  },
+  "foot": {
+    "unofficial": "Inofficiell.",
+    "disclaimer": "Inte knuten till Tibber och varken godkänd eller supportad av Tibber. ”Tibber” och dess logotyp är varumärken som tillhör Tibber AS.",
+    "simulated": "Bridgen och Pulse på den här sidan är simulerade. Inga data lämnar din webbläsare."
+  },
+  "toast": {
+    "hint": "I Home Assistant öppnar det här entiteten med dess historik.",
+    "close": "Stäng"
+  },
+  "client": {
+    "copied": "Kopierat"
+  },
+  "docs": {
+    "groups": {
+      "start": "Kom igång",
+      "features": "Funktioner",
+      "entities": "Entiteter",
+      "automations": "Automationer",
+      "card": "Dashboardkort",
+      "help": "Hjälp"
+    },
+    "menu": "Dokumentation",
+    "on_this_page": "På den här sidan",
+    "prev": "Föregående",
+    "next": "Nästa"
+  }
+}

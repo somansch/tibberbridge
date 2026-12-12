@@ -1,0 +1,157 @@
+{
+  "meta": {
+    "title": "Tibber Bridge voor Home Assistant",
+    "description": "Probeer de dashboardkaart van de Tibber Bridge-integratie voor Home Assistant: de echte kaart, gevoed door een gesimuleerde bridge en Pulse."
+  },
+  "nav": {
+    "label": "Onderdelen",
+    "try": "Probeer de kaart live",
+    "install": "Installatie",
+    "theme": "Wisselen tussen licht en donker",
+    "language": "Taal van deze pagina",
+    "docs": "Documentatie"
+  },
+  "suggest": {
+    "text": "Deze pagina is er ook in het Nederlands.",
+    "go": "Wisselen",
+    "close": "Sluiten"
+  },
+  "hero": {
+    "eyebrow": "Integratie voor Home Assistant",
+    "title_before": "Je Tibber Bridge en Pulse, ",
+    "title_em": "in de gaten gehouden",
+    "title_after": " vanuit je eigen netwerk.",
+    "lede": "Of de bridge online is en met Tibber praat, hoe het met zijn wifi en de radioverbinding gaat, en hoe vol de batterijen van de Pulse zijn – uitgelezen uit de bridge zelf, met een kaart die het allemaal laat zien.",
+    "marketplace": "Openen in de Marketplace",
+    "reasons": [
+      [
+        "2 × AA",
+        "Vervang de batterijen op tijd",
+        "De batterijspanning van de Pulse en een geschatte lading zijn sensoren, met een eigen waarschuwingsdrempel en kritieke drempel. De kaart tekent het verloop van de batterij sinds je ze voor het laatst hebt vervangen."
+      ],
+      [
+        "1 sensor",
+        "Meteen weten wanneer er iets uitvalt",
+        "Eén Status-sensor zegt wat er mis is: de bridge reageert niet, geen verbinding met Tibber, een Pulse die de bridge niet meer hoort, of een Pulse die niets van de meter leest."
+      ],
+      [
+        "dBm",
+        "Zie hoe het met de verbindingen gaat",
+        "De wifi van de bridge en de 868 MHz-radioverbinding van de Pulse in dBm, elk met drempels die de kaart kleuren en de Status-sensor voeden."
+      ],
+      [
+        "LAN",
+        "Niets verlaat het huis",
+        "Alles komt van de eigen webserver van de bridge in je netwerk. Een cloudaccount of een token is niet nodig."
+      ],
+      [
+        "0 YAML",
+        "Meldingen uit een blueprint",
+        "De meegeleverde blueprint Status Alerts maakt van de Status-sensor een pushmelding, een gesproken aankondiging of wat je verder al gebruikt."
+      ],
+      [
+        "3 weergaven",
+        "Een kaart die beide apparaten tekent",
+        "De weg van het internet via de bridge naar de Pulse, met beide apparaten getekend en hun lampjes knipperend zoals de echte dat doen. Ingesteld in een visuele editor."
+      ]
+    ]
+  },
+  "playground": {
+    "eyebrow": "Speeltuin",
+    "title": "Verander het. Maak het stuk. Kijk hoe hij het je vertelt.",
+    "text": "Links staat de eigen visuele editor van de kaart, met elke optie die hij heeft – geen YAML en geen card-mod. Het tweede tabblad is de bridge: wat ermee mis kan gaan, de batterij van de Pulse en de twee signalen.",
+    "tab_editor": "Kaarteditor",
+    "tab_station": "Bridge en Pulse",
+    "editor_hint": "Dit is de eigen editor van de kaart, zoals Home Assistant hem toont. Geüploade afbeeldingen blijven in je browser.",
+    "wrong": "Wat er mis is",
+    "battery": "Batterij van de Pulse",
+    "power": "Voeding van de Pulse",
+    "power_battery": "Batterijen",
+    "power_usb": "USB",
+    "wifi": "Wifi van de bridge",
+    "radio": "Radioverbinding met de Pulse",
+    "thresholds": "De drempels zijn de standaardwaarden van de integratie: batterij laag onder 40 % en kritiek onder 20 %, wifi zwak onder -70 dBm en kritiek onder -80 dBm, radiosignaal zwak onder -85 dBm en kritiek onder -90 dBm.",
+    "ha_language": "Taal van Home Assistant",
+    "tip": "Klik op een onderdeel van de kaart: in Home Assistant opent dat de bijbehorende entiteit.",
+    "yaml_head": "Wat het dashboard opslaat",
+    "reset": "Terugzetten",
+    "copy": "Kopiëren",
+    "yaml_note": "Alleen wat je hebt gewijzigd. Al het andere volgt de standaardwaarden van de kaart, zodat een latere versie ze kan verbeteren.",
+    "note": "De kaart op deze pagina is het bestand dat de integratie meelevert. Alleen de bridge en de Pulse erachter zijn verzonnen."
+  },
+  "scenarios": {
+    "ok": [
+      "Niets",
+      "De bridge reageert, Tibber is bereikbaar, de Pulse verzendt."
+    ],
+    "bridge_offline": [
+      "Bridge offline",
+      "De bridge reageert niet. Niets van wat hij zou melden is bekend."
+    ],
+    "cloud_offline": [
+      "Geen verbinding met Tibber",
+      "De bridge zit op de wifi maar bereikt de Tibber-server niet."
+    ],
+    "pulse_disconnected": [
+      "Pulse stil",
+      "De bridge hoort niets van de Pulse."
+    ],
+    "no_meter_data": [
+      "Geen meterdata",
+      "De Pulse is verbonden maar leest niets van de meter."
+    ],
+    "updating": [
+      "Firmware-update",
+      "De bridge installeert een firmware-update."
+    ]
+  },
+  "install": {
+    "eyebrow": "Installeren",
+    "title": "In vier stappen naar de kaart.",
+    "steps": [
+      [
+        "Zet de webserver van de bridge aan",
+        "Eén keer, in de eigen access-pointmodus van de bridge. Hij blijft aan."
+      ],
+      [
+        "Installeer de integratie",
+        "Via de Marketplace (HACS), of met de hand. Herstart daarna Home Assistant."
+      ],
+      [
+        "Voeg de integratie toe",
+        "{settings} → {devices_services}: Home Assistant vindt de bridge vanzelf. Vul de gebruikersnaam admin in en het wachtwoord dat op de bridge is gedrukt."
+      ],
+      [
+        "Zet de kaart op een dashboard",
+        "{add_card} → Tibber Bridge. Alles op deze pagina stel je in de visuele editor van de kaart in."
+      ]
+    ],
+    "docs": "Lees de documentatie"
+  },
+  "foot": {
+    "unofficial": "Niet officieel.",
+    "disclaimer": "Niet verbonden met, goedgekeurd door of ondersteund door Tibber. “Tibber” en het bijbehorende logo zijn handelsmerken van Tibber AS.",
+    "simulated": "De bridge en de Pulse op deze pagina zijn gesimuleerd. Er verlaten geen gegevens je browser."
+  },
+  "toast": {
+    "hint": "In Home Assistant opent dit de entiteit met haar geschiedenis.",
+    "close": "Sluiten"
+  },
+  "client": {
+    "copied": "Gekopieerd"
+  },
+  "docs": {
+    "groups": {
+      "start": "Aan de slag",
+      "features": "Functies",
+      "entities": "Entiteiten",
+      "automations": "Automatiseringen",
+      "card": "Dashboardkaart",
+      "help": "Hulp"
+    },
+    "menu": "Documentatie",
+    "on_this_page": "Op deze pagina",
+    "prev": "Vorige",
+    "next": "Volgende"
+  }
+}

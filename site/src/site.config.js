@@ -1,0 +1,25 @@
+// What makes this site the site of one integration. The layouts, the
+// stylesheet and the pages' routes are the same in every repository; a new
+// integration changes this file, the language files and the content folder.
+export const SITE = {
+  name: "Tibber Bridge",
+  domain: "tibberbridge",
+  repo: "https://github.com/somansch/tibberbridge",
+  marketplace:
+    "https://my.home-assistant.io/redirect/marketplace_repository/?owner=somansch&repository=tibberbridge&category=Integration",
+  coffee: "https://buymeacoffee.com/ou4lgpvlju",
+  // The landing page's live demo. false: a site without one.
+  demo: true,
+};
+
+// The documentation's side bar: fixed groups, in this order. A group
+// without pages is not shown. Each entry is a file of that name in
+// src/content/docs/<language>/; "overview" is the documentation's first page.
+export const SIDEBAR = [
+  { group: "start", pages: ["overview", "web-server", "installation", "setup"] },
+  { group: "features", pages: ["options"] },
+  { group: "entities", pages: ["entities"] },
+  { group: "automations", pages: ["blueprint", "automations"] },
+  { group: "card", pages: ["card", "card-states", "card-editor"] },
+  { group: "help", pages: ["help"] },
+];
