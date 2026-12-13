@@ -22,7 +22,6 @@ De aanbevolen manier. Tibber Bridge staat in de standaardlijst van de Marketplac
 
 1. Klik op de knop hierboven, of open Marketplace (HACS) in Home Assistant en zoek naar "Tibber Bridge"
 2. Klik op **Download** (de knop om te downloaden)
-3. Herstart Home Assistant
 
 ## Handmatig
 

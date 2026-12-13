@@ -22,7 +22,6 @@ Der empfohlene Weg. Tibber Bridge steht in der Standardliste des Marketplace - d
 
 1. Klicke auf den Knopf oben, oder öffne den Marketplace (HACS) in Home Assistant und suche nach „Tibber Bridge“
 2. Lade die Integration dort herunter
-3. Starte Home Assistant neu
 
 ## Manuell
 
