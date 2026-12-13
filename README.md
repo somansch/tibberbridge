@@ -34,7 +34,7 @@ Typical reasons to use it:
 ## Quick start
 
 1. **Switch the bridge's web server on** - once, it stays on. See [Switch the web server on](https://somansch.github.io/tibberbridge/docs/web-server/).
-2. **Install** via [Marketplace (HACS)](#marketplace-hacs) or [manually](#manual), then restart Home Assistant.
+2. **Install** via [Marketplace (HACS)](#marketplace-hacs) or [manually](#manual).
 3. Go to **Settings → Devices & Services**. Home Assistant finds the bridge on your network by itself and lists it under **Discovered**: **Add**, then the username `admin` and the password printed on the bridge. Or **Add Integration** and search for "Tibber Bridge" - the address of a bridge found on the network is filled in, and can be changed.
 4. Put it on a dashboard: **Add card → Tibber Bridge** gives you the [card that comes with the integration](https://somansch.github.io/tibberbridge/docs/card/).
 5. Want to be told rather than to look it up? Create an automation from the [Status Alerts blueprint](https://somansch.github.io/tibberbridge/docs/blueprint/), which is installed along with the integration.

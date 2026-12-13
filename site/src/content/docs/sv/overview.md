@@ -17,7 +17,7 @@ Typiska skäl att använda den:
 ## Snabbstart
 
 1. **Slå på Bridgens webbserver** - en gång, den förblir påslagen. Se [Slå på webbservern](web-server/).
-2. **Installera** via [Marketplace (HACS)](installation/#marketplace-hacs) eller [manuellt](installation/#manuellt), och starta sedan om Home Assistant.
+2. **Installera** via [Marketplace (HACS)](installation/#marketplace-hacs) eller [manuellt](installation/#manuellt).
 3. Gå till **Inställningar → Enheter och tjänster**. Home Assistant hittar Bridgen i ditt nätverk av sig själv och visar den bland de upptäckta enheterna: lägg till den där, och ange sedan användarnamnet `admin` och lösenordet som är tryckt på Bridgen. Eller välj **Lägg till integration** och sök efter ”Tibber Bridge” - adressen till en Bridge som hittats i nätverket är ifylld, och kan ändras.
 4. Lägg det på en dashboard: **Lägg till kort → Tibber Bridge** ger dig [kortet som följer med integrationen](card/).
 5. Vill du hellre bli meddelad än behöva titta efter? Skapa en automation från [blueprinten Status Alerts](blueprint/), som installeras tillsammans med integrationen.

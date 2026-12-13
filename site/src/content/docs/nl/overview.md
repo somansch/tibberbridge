@@ -17,7 +17,7 @@ Typische redenen om hem te gebruiken:
 ## Snelle start
 
 1. **Zet de webserver van de bridge aan** - één keer, hij blijft aan. Zie [De webserver inschakelen](web-server/).
-2. **Installeer** via [Marketplace (HACS)](installation/#marketplace-hacs) of [handmatig](installation/#handmatig), en herstart daarna Home Assistant.
+2. **Installeer** via [Marketplace (HACS)](installation/#marketplace-hacs) of [handmatig](installation/#handmatig).
 3. Ga naar **Instellingen → Apparaten en diensten**. Home Assistant vindt de bridge vanzelf in je netwerk en toont hem onder **Discovered** (de ontdekte apparaten): **Add** (toevoegen), daarna de gebruikersnaam `admin` en het wachtwoord dat op de bridge is gedrukt. Of **Integratie toevoegen** en zoek naar "Tibber Bridge" - het adres van een bridge die in het netwerk is gevonden, is al ingevuld en kan worden gewijzigd.
 4. Zet het op een dashboard: **Kaart toevoegen → Tibber Bridge** geeft je de [kaart die bij de integratie hoort](card/).
 5. Wil je liever een seintje krijgen dan zelf te gaan kijken? Maak een automatisering van de [blueprint Status Alerts](blueprint/), die samen met de integratie wordt geïnstalleerd.
