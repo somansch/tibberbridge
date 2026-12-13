@@ -131,7 +131,9 @@
   "foot": {
     "unofficial": "Uoffisiell.",
     "disclaimer": "Ikke tilknyttet, godkjent av eller støttet av Tibber. «Tibber» og logoen er varemerker som tilhører Tibber AS.",
-    "simulated": "Bridgen og Pulsen på denne siden er simulert. Ingen data forlater nettleseren din."
+    "simulated": "Bridgen og Pulsen på denne siden er simulert. Ingen data forlater nettleseren din.",
+    "thanks": "Hvis en av integrasjonene mine har hjulpet deg, blir jeg glad for en kaffe eller en øl.",
+    "coffee": "Buy me a ☕/🍺"
   },
   "toast": {
     "hint": "I Home Assistant åpner dette entiteten med historikken.",

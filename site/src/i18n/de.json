@@ -131,7 +131,9 @@
   "foot": {
     "unofficial": "Inoffiziell.",
     "disclaimer": "Nicht mit Tibber verbunden, von Tibber weder unterstützt noch empfohlen. „Tibber“ und das Logo sind Marken der Tibber AS.",
-    "simulated": "Die Bridge und der Pulse auf dieser Seite sind simuliert. Keine Daten verlassen deinen Browser."
+    "simulated": "Die Bridge und der Pulse auf dieser Seite sind simuliert. Keine Daten verlassen deinen Browser.",
+    "thanks": "Wenn dir eine meiner Integrationen geholfen hat, freue ich mich über einen Kaffee oder ein Bier.",
+    "coffee": "Buy me a ☕/🍺"
   },
   "toast": {
     "hint": "In Home Assistant öffnet das die Entität mit ihrem Verlauf.",
