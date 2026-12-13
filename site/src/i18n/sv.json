@@ -132,6 +132,8 @@
     "unofficial": "Inofficiell.",
     "disclaimer": "Inte knuten till Tibber och varken godkänd eller supportad av Tibber. ”Tibber” och dess logotyp är varumärken som tillhör Tibber AS.",
     "simulated": "Bridgen och Pulse på den här sidan är simulerade. Inga data lämnar din webbläsare.",
+    "more": "Fler integrationer:",
+    "more_text": "Ta en titt på {hub} för att utforska mina andra integrationer.",
     "thanks": "Om någon av mina integrationer har hjälpt dig blir jag glad för en kaffe eller en öl.",
     "coffee": "Buy me a ☕/🍺"
   },

@@ -132,6 +132,8 @@
     "unofficial": "Inoffiziell.",
     "disclaimer": "Nicht mit Tibber verbunden, von Tibber weder unterstützt noch empfohlen. „Tibber“ und das Logo sind Marken der Tibber AS.",
     "simulated": "Die Bridge und der Pulse auf dieser Seite sind simuliert. Keine Daten verlassen deinen Browser.",
+    "more": "Weitere Integrationen:",
+    "more_text": "Schau auf {hub} vorbei, um meine anderen Integrationen zu erkunden.",
     "thanks": "Wenn dir eine meiner Integrationen geholfen hat, freue ich mich über einen Kaffee oder ein Bier.",
     "coffee": "Buy me a ☕/🍺"
   },
