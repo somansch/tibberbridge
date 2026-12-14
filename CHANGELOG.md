@@ -2,6 +2,11 @@
 
 All notable changes to this integration are documented here.
 
+## v1.3.3
+
+### Fixed
+- **Spook no longer reports the blueprint's automation.** The attributes `pulse`, `battery` and `signal` of the bridge's Status were only there while they had something to say, such as `battery` while a battery is low. Spook took them for attributes that do not exist and reported the automation made from the blueprint. They are always there now, and empty while there is nothing to say. The alerts were never affected.
+
 ## v1.3.2
 
 No change to the integration or the card - this version brings the new website and the shorter README to the Marketplace.

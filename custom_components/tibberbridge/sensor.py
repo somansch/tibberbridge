@@ -302,6 +302,12 @@ class BridgeStatus(BridgeEntity, RestoreEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         return {
             "level": self._level,
+            # Always there, also while there is nothing to say: the blueprint
+            # reads them, and an attribute that only shows up with a problem
+            # looks to a checker like Spook as if it did not exist.
+            "pulse": None,
+            "battery": None,
+            "signal": None,
             **self._extra,
             "problem_since": self._problem_since,
             "levels": dict(self._levels),
