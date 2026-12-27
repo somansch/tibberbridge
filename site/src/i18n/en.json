@@ -21,7 +21,7 @@
     "title_before": "Your Tibber Bridge and Pulse, ",
     "title_em": "watched",
     "title_after": " from your own network.",
-    "lede": "Whether the bridge is online and talking to Tibber, how its Wi-Fi and the radio link are doing, and how full the Pulse's batteries are – read from the bridge itself, with a card that shows it all.",
+    "lede": "Whether the bridge is online and talking to Tibber, how its Wi-Fi and the radio link are doing, how full the Pulse's batteries are and, on request, what the meter reads every few seconds – read from the bridge itself, with a card that shows it all.",
     "marketplace": "Open in the Marketplace",
     "reasons": [
       [
@@ -30,9 +30,14 @@
         "The Pulse's battery voltage and an estimated charge are sensors, with a warning and a critical threshold of your own. The card draws the battery's course since you last changed them."
       ],
       [
+        "W · kWh",
+        "Read the meter directly",
+        "The meter's power, readings, voltages and currents become entities, sent by the bridge every few seconds – not through Tibber's cloud. Switched on when you want it."
+      ],
+      [
         "1 sensor",
         "Told the moment something breaks",
-        "One Status sensor says what is wrong: the bridge not answering, no connection to Tibber, a Pulse the bridge no longer hears, or one that reads nothing from the meter."
+        "One Status sensor says what is wrong – the bridge not answering, no connection to Tibber, a Pulse that is silent or reads nothing from the meter. The bundled Status Alerts blueprint turns it into a push notification or a spoken announcement, without YAML."
       ],
       [
         "dBm",
@@ -42,12 +47,7 @@
       [
         "LAN",
         "Nothing leaves the house",
-        "Everything comes from the bridge's own web server on your network. No cloud account and no token are needed."
-      ],
-      [
-        "0 YAML",
-        "Alerts from a blueprint",
-        "The bundled Status Alerts blueprint turns the Status sensor into a push notification, a spoken announcement or whatever you already use."
+        "Everything comes from the bridge itself, on your network. No cloud account is needed."
       ],
       [
         "3 formats",
@@ -110,8 +110,8 @@
     "title": "Four steps to the card.",
     "steps": [
       [
-        "Switch the bridge's web server on",
-        "Once, in the bridge's own access-point mode. It stays on."
+        "Create an API token",
+        "On the bridge's web page, from firmware 2064. Or switch the bridge's web server on once and sign in with its password."
       ],
       [
         "Install the integration",
@@ -119,7 +119,7 @@
       ],
       [
         "Add the integration",
-        "{settings} → {devices_services}: Home Assistant finds the bridge by itself. Enter the username admin and the password printed on the bridge."
+        "{settings} → {devices_services}: Home Assistant finds the bridge by itself. Sign in with an API token from the bridge, or with the username admin and the password printed on the bridge."
       ],
       [
         "Put the card on a dashboard",

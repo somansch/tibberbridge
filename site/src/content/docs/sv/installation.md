@@ -3,7 +3,7 @@ title: "Installation"
 description: "Installera integrationen via Marketplace (HACS) eller för hand."
 ---
 
-Kräver Home Assistant **2024.12** eller senare, och att Bridgens webbserver är [påslagen](../web-server/).
+Kräver Home Assistant **2024.12** eller senare, och en inloggning till Bridgen: en [API-token](../setup/#logga-in-med-en-api-token) från dess webbsida, eller - för användarnamnet och lösenordet - att Bridgens webbserver är [påslagen](../web-server/).
 
 ## Vad du får
 

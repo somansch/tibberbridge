@@ -4,49 +4,66 @@
     "step": {
       "user": {
         "title": "Tibber Bridge verbinden",
-        "description": "Der Webserver der Bridge muss eingeschaltet sein: im Access-Point-Modus der Bridge unter Params `webserver_force_enable` setzen und die Params in den Flash speichern. Das Passwort ist das auf der Bridge aufgedruckte.",
+        "description": "Die Anmeldung geht mit einem API-Token von der Webseite der Bridge (API tokens, ab Firmware 2064) oder mit dem auf der Bridge aufgedruckten Passwort. Für das Passwort muss der Webserver der Bridge eingeschaltet sein: im Access-Point-Modus der Bridge unter Params `webserver_force_enable` setzen und die Params in den Flash speichern.",
         "data": {
           "host": "Host oder IP-Adresse",
+          "token": "API-Token",
           "username": "Benutzername",
-          "password": "Passwort"
+          "password": "Passwort",
+          "live": "Zählerwerte lesen"
         },
         "data_description": {
-          "host": "Vorausgefüllt mit einer Bridge, die im Netzwerk gefunden wurde, falls es eine gibt - ändere sie, wenn es nicht die richtige ist."
+          "host": "Vorausgefüllt mit einer Bridge, die im Netzwerk gefunden wurde, falls es eine gibt - ändere sie, wenn es nicht die richtige ist.",
+          "token": "Von der Webseite der Bridge, API tokens, mit den Berechtigungen auth und stream. Ersetzt Benutzername und Passwort; stream bringt die Live-Werte des Zählers.",
+          "live": "Leistung, Zählerstände, Spannung und Strom des Zählers als Entitäten, von der Bridge alle paar Sekunden gesendet. Lässt sich später in den Optionen ändern."
         }
       },
       "reauth_confirm": {
         "title": "Die Bridge hat die Anmeldung abgelehnt",
-        "description": "Gib die Zugangsdaten des Webservers für {host} erneut ein.",
+        "description": "Gib einen API-Token oder die Zugangsdaten des Webservers für {host} erneut ein.",
         "data": {
+          "token": "API-Token",
           "username": "Benutzername",
           "password": "Passwort"
+        },
+        "data_description": {
+          "token": "Von der Webseite der Bridge, API tokens, mit den Berechtigungen auth und stream. Ersetzt Benutzername und Passwort; stream bringt die Live-Werte des Zählers."
         }
       },
       "zeroconf_confirm": {
         "title": "Tibber Bridge gefunden",
-        "description": "Unter {host} hat eine Tibber Bridge geantwortet. Gib die Zugangsdaten ihres Webservers ein, um sie einzurichten. Das Passwort ist das auf der Bridge aufgedruckte.",
+        "description": "Unter {host} hat eine Tibber Bridge geantwortet. Gib einen API-Token von ihrer Webseite oder die Zugangsdaten ihres Webservers ein, um sie einzurichten. Das Passwort ist das auf der Bridge aufgedruckte.",
         "data": {
+          "token": "API-Token",
           "username": "Benutzername",
-          "password": "Passwort"
+          "password": "Passwort",
+          "live": "Zählerwerte lesen"
+        },
+        "data_description": {
+          "token": "Von der Webseite der Bridge, API tokens, mit den Berechtigungen auth und stream. Ersetzt Benutzername und Passwort; stream bringt die Live-Werte des Zählers.",
+          "live": "Leistung, Zählerstände, Spannung und Strom des Zählers als Entitäten, von der Bridge alle paar Sekunden gesendet. Lässt sich später in den Optionen ändern."
         }
       },
       "reconfigure": {
         "title": "Verbindung zur Bridge ändern",
-        "description": "Die Adresse der Bridge und die Zugangsdaten ihres Webservers. Eine Bridge, die von selbst eine andere Adresse bekommen hat, wird meist von allein wiedergefunden.",
+        "description": "Die Adresse der Bridge und die Anmeldung. Eine Bridge, die von selbst eine andere Adresse bekommen hat, wird meist von allein wiedergefunden.",
         "data": {
           "host": "Host oder IP-Adresse",
+          "token": "API-Token",
           "username": "Benutzername",
           "password": "Passwort"
         },
         "data_description": {
           "host": "Die Adresse, unter der die Bridge in deinem Netzwerk antwortet.",
+          "token": "Von der Webseite der Bridge, API tokens, mit den Berechtigungen auth und stream. Ersetzt Benutzername und Passwort; leere das Feld, um dich mit diesen anzumelden.",
           "password": "Das auf der Bridge aufgedruckte Passwort. Das Auge zeigt es an."
         }
       }
     },
     "error": {
-      "cannot_connect": "Die Bridge hat nicht geantwortet. Ist ihr Webserver eingeschaltet und stimmt die Adresse?",
-      "invalid_auth": "Die Bridge hat Benutzername oder Passwort abgelehnt.",
+      "cannot_connect": "Die Bridge hat nicht geantwortet. Stimmt die Adresse - und ist bei der Anmeldung mit dem Passwort ihr Webserver eingeschaltet?",
+      "invalid_auth": "Die Bridge hat den Token oder Benutzername und Passwort abgelehnt.",
+      "credentials_missing": "Gib einen API-Token oder das Passwort ein.",
       "unknown": "Die Bridge hat etwas Unerwartetes geantwortet. Siehe Protokoll."
     },
     "abort": {
@@ -81,6 +98,7 @@
             "description": "Jeder an die Bridge gekoppelte Pulse: wann er als getrennt gilt, seine Batterie und seine Funkverbindung.",
             "data": {
               "offline_after": "Gilt als getrennt nach",
+              "battery_type": "Batterietyp",
               "battery_warn": "Batterie schwach unter",
               "battery_critical": "Batterie kritisch unter",
               "radio_weak": "Funksignal schwach unter",
@@ -88,17 +106,48 @@
             },
             "data_description": {
               "offline_after": "Ein Pulse, der so lange kein Paket geliefert hat, wird als getrennt angezeigt. Dieselbe Einstellung wie die Zahlen-Entität an jedem Pulse.",
+              "battery_type": "Die Art der Zellen im Pulse. Der Ladestand wird aus der Spannung geschätzt; ist ein Typ gewählt, gilt dessen eigene Kurve. Eine Einstellung für alle Pulses dieser Bridge.",
               "battery_warn": "Der Sensor Status meldet Batterie schwach, solange ein Pulse im Batteriebetrieb darunter liegt. Dieselbe Einstellung wie die Zahlen-Entität an jedem Pulse.",
               "battery_critical": "Der Sensor Status meldet Batterie kritisch, solange ein Pulse im Batteriebetrieb darunter liegt. Dieselbe Einstellung wie die Zahlen-Entität an jedem Pulse.",
               "radio_weak": "Darunter meldet der Sensor Status Funksignal schwach, und die Karte zeigt die Funkverbindung eines Pulse in der Warnfarbe. Die 868-MHz-Verbindung reicht beim selben Wert viel weiter als WLAN. Dieselbe Einstellung wie die Zahlen-Entität an jedem Pulse.",
               "radio_critical": "Darunter meldet der Sensor Status Funksignal kritisch, und die Karte zeigt die Funkverbindung eines Pulse in der Problemfarbe. Dieselbe Einstellung wie die Zahlen-Entität an jedem Pulse."
             }
+          },
+          "meter": {
+            "name": "Zähler",
+            "description": "Die Werte des Zählers selbst, die die Bridge alle paar Sekunden sendet. Standardmäßig aus.",
+            "data": {
+              "live": "Zählerwerte lesen",
+              "live_interval": "Zählerwerte höchstens schreiben alle"
+            },
+            "data_description": {
+              "live": "Ist die Option eingeschaltet, werden Leistung, Zählerstände, Spannung und Strom des Zählers zu Entitäten. Das Ausschalten löscht diese Entitäten samt Historie, nach einer Rückfrage.",
+              "live_interval": "Jede Entität schreibt höchstens so oft einen neuen Wert. 0 schreibt jeden Messwert, etwa alle drei Sekunden."
+            }
           }
+        }
+      },
+      "live_off": {
+        "title": "Zählerwerte ausschalten",
+        "description": "Damit werden die {count} Zähler-Entitäten dieser Bridge gelöscht, mit ihrer gesamten Historie und Langzeitstatistik. Das lässt sich nicht rückgängig machen. Schließe den Dialog, um alles zu behalten.",
+        "data": {
+          "confirm": "Entitäten und ihre Historie löschen"
         }
       }
     },
     "error": {
-      "threshold_order": "Eine Schwelle für schwach muss über der für kritisch liegen."
+      "threshold_order": "Eine Schwelle für schwach muss über der für kritisch liegen.",
+      "confirm_required": "Setze den Haken zum Löschen, oder schließe den Dialog, um die Zählerwerte zu behalten."
+    }
+  },
+  "selector": {
+    "battery_type": {
+      "options": {
+        "unset": "Nicht festgelegt (gerade Linie, 2,5 bis 3,5 V)",
+        "lithium": "Lithium (AA)",
+        "alkaline": "Alkaline (AA)",
+        "nimh": "NiMH-Akku (AA)"
+      }
     }
   },
   "entity": {
@@ -134,6 +183,7 @@
           "battery_critical": "Batterie kritisch",
           "wifi_critical": "WLAN kritisch",
           "radio_critical": "Funksignal kritisch",
+          "live_channel_down": "Live-Kanal unterbrochen",
           "battery_low": "Batterie schwach",
           "wifi_weak": "WLAN schwach",
           "radio_weak": "Funksignal schwach",
@@ -161,7 +211,32 @@
       "battery": { "name": "Batterie" },
       "battery_voltage": { "name": "Batteriespannung" },
       "temperature": { "name": "Temperatur" },
-      "signal": { "name": "Funksignal" }
+      "signal": { "name": "Funksignal" },
+      "power_l1": { "name": "Leistung L1" },
+      "power_l2": { "name": "Leistung L2" },
+      "power_l3": { "name": "Leistung L3" },
+      "last_meter_consumption": { "name": "Zählerstand Verbrauch" },
+      "last_meter_consumption_t1": { "name": "Zählerstand Verbrauch Tarif 1" },
+      "last_meter_consumption_t2": { "name": "Zählerstand Verbrauch Tarif 2" },
+      "last_meter_consumption_t3": { "name": "Zählerstand Verbrauch Tarif 3" },
+      "last_meter_consumption_t4": { "name": "Zählerstand Verbrauch Tarif 4" },
+      "last_meter_production": { "name": "Zählerstand Einspeisung" },
+      "last_meter_production_t1": { "name": "Zählerstand Einspeisung Tarif 1" },
+      "last_meter_production_t2": { "name": "Zählerstand Einspeisung Tarif 2" },
+      "last_meter_production_t3": { "name": "Zählerstand Einspeisung Tarif 3" },
+      "last_meter_production_t4": { "name": "Zählerstand Einspeisung Tarif 4" },
+      "voltage_phase1": { "name": "Spannung L1" },
+      "voltage_phase2": { "name": "Spannung L2" },
+      "voltage_phase3": { "name": "Spannung L3" },
+      "current_l1": { "name": "Stromstärke L1" },
+      "current_l2": { "name": "Stromstärke L2" },
+      "current_l3": { "name": "Stromstärke L3" },
+      "frequency": { "name": "Netzfrequenz" },
+      "phase_angle_voltage_l2": { "name": "Phasenwinkel Spannung L2 zu L1" },
+      "phase_angle_voltage_l3": { "name": "Phasenwinkel Spannung L3 zu L1" },
+      "phase_angle_current_l1": { "name": "Phasenwinkel Strom zu Spannung L1" },
+      "phase_angle_current_l2": { "name": "Phasenwinkel Strom zu Spannung L2" },
+      "phase_angle_current_l3": { "name": "Phasenwinkel Strom zu Spannung L3" }
     }
   },
   "exceptions": {

@@ -47,6 +47,10 @@ Formatet Rute i hver tilstand av [Status-sensoren](../entities/), der pillen sie
 
 `radio_weak` - Radiosignalet er under terskelen for svakt. `radio_critical`, `wifi_weak` og `wifi_critical` ser like ut på sin forbindelse, kritisk i problemfargen.
 
+## live_channel_down
+
+`live_channel_down` - Målerverdiene er slått på, men bridgens sanntidskanal gir ingenting. Pillen sier det i advarselsfargen.
+
 ## updating
 
 ![Kortet i tilstanden updating](/tibberbridge/docs/tibberbridge-updating.gif)

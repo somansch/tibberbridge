@@ -3,7 +3,7 @@ title: "Installation"
 description: "Die Integration über den Marketplace (HACS) oder von Hand installieren."
 ---
 
-Braucht Home Assistant **2024.12** oder neuer, und der Webserver der Bridge muss [eingeschaltet](../web-server/) sein.
+Braucht Home Assistant **2024.12** oder neuer und eine Anmeldung an der Bridge: einen [API-Token](../setup/#mit-einem-api-token-anmelden) von ihrer Webseite oder - für Benutzername und Passwort - den [eingeschalteten](../web-server/) Webserver der Bridge.
 
 ## Was du bekommst
 

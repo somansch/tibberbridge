@@ -1,7 +1,9 @@
 ---
 title: "Webserver einschalten"
-description: "Den eigenen Webserver der Tibber Bridge einschalten, den die Integration liest, und welche Firmware sie braucht."
+description: "Den Webserver der Tibber Bridge für die Anmeldung mit Benutzername und Passwort einschalten, und welche Firmware die Integration braucht."
 ---
+
+Nur nötig, wenn du dich mit Benutzername und Passwort anmeldest. Mit einem [API-Token](../setup/#mit-einem-api-token-anmelden) muss nichts eingeschaltet werden.
 
 Tibber liefert die Bridge mit ausgeschaltetem Webserver aus. Einmal einschalten, dann bleibt er an:
 
@@ -13,3 +15,5 @@ Tibber liefert die Bridge mit ausgeschaltetem Webserver aus. Einmal einschalten,
 ## Firmware
 
 Die Pfade, die diese Integration liest (`/status.json`, `/nodes.json`, `/node_metrics.json` - und einmalig `/params.json`, für Name und MAC der Bridge), sind die der Bridge-Firmware von 2025 und 2026. Ältere Firmware lieferte stattdessen `/nodes/<id>/metrics`; falls deine Bridge das noch tut, aktualisiere sie zuerst über die Tibber-App.
+
+Die [Zählerwerte](../entities/#der-zähler) kommen über den Live-Kanal der Bridge (`/ws`), und [API-Tokens](../setup/#mit-einem-api-token-anmelden) werden auf der Webseite der Bridge angelegt. Beides wurde mit der Bridge-Firmware 2064 vom Dezember 2026 gebaut und getestet.

@@ -24,6 +24,7 @@ from homeassistant.util import dt as dt_util
 
 from .bundle import CARD_VERSION_DATA
 from .const import (
+    BATTERY_CURVES,
     CONF_BATTERY_CRITICAL,
     CONF_BATTERY_WARN,
     DEFAULT_BATTERY_CRITICAL,
@@ -33,7 +34,7 @@ from .const import (
     SIGNAL_ENTRY_LOADED,
     SIGNAL_THRESHOLDS,
 )
-from .coordinator import BridgeData, TibberBridgeCoordinator, battery_percent
+from .coordinator import BridgeData, TibberBridgeCoordinator
 
 # The entities the card reads its figures from, by translation key.
 _BRIDGE_SENSORS = {
@@ -151,7 +152,7 @@ def _node(
         "pdr": _number(node.get("pdr")),
         "rssi_at_pulse": _number(metrics.get("avg_rssi")),
         "battery_voltage": volts,
-        "battery": battery_percent(volts),
+        "battery": coordinator.battery(volts),
         "usb_power": None if metrics.get("usb_power") is None else bool(metrics.get("usb_power")),
         "temperature": _number(metrics.get("temperature")),
         "boot": _iso(boot),
@@ -193,6 +194,8 @@ def _snapshot(hass: HomeAssistant, coordinator: TibberBridgeCoordinator) -> dict
         "host": coordinator.client.host,
         "url": coordinator.client.base_url,
         "offline_after": coordinator.offline_after,
+        "battery_type": coordinator.battery_type,
+        "battery_empty": BATTERY_CURVES[coordinator.battery_type][-1][0],
         "battery_warn": coordinator.entry.options.get(CONF_BATTERY_WARN, DEFAULT_BATTERY_WARN),
         "battery_critical": coordinator.entry.options.get(CONF_BATTERY_CRITICAL, DEFAULT_BATTERY_CRITICAL),
         **{key: coordinator.entry.options.get(key, default) for key, default, *_ in SIGNAL_THRESHOLDS},

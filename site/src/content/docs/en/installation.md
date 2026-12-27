@@ -3,7 +3,7 @@ title: "Installation"
 description: "Installing the integration through the Marketplace (HACS) or by hand."
 ---
 
-Needs Home Assistant **2024.12** or newer, and the bridge's web server [switched on](../web-server/).
+Needs Home Assistant **2024.12** or newer, and a sign-in to the bridge: an [API token](../setup/#signing-in-with-an-api-token) from its web page, or - for the username and the password - the bridge's web server [switched on](../web-server/).
 
 ## What you get
 

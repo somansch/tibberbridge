@@ -1,7 +1,9 @@
 ---
 title: "De webserver inschakelen"
-description: "De eigen webserver van de Tibber Bridge inschakelen, die de integratie uitleest, en de firmware die daarvoor nodig is."
+description: "De webserver van de Tibber Bridge inschakelen voor het inloggen met gebruikersnaam en wachtwoord, en de firmware die de integratie nodig heeft."
 ---
+
+Alleen nodig om in te loggen met de gebruikersnaam en het wachtwoord. Met een [API-token](../setup/#inloggen-met-een-api-token) hoeft er niets te worden ingeschakeld.
 
 Tibber levert de bridge met de webserver uitgeschakeld. Eén keer, en hij blijft aan:
 
@@ -13,3 +15,5 @@ Tibber levert de bridge met de webserver uitgeschakeld. Eén keer, en hij blijft
 ## Firmware
 
 De paden die deze integratie uitleest (`/status.json`, `/nodes.json`, `/node_metrics.json` - en één keer `/params.json`, voor de naam en het MAC-adres van de bridge) zijn die van de bridge-firmware van 2025 en 2026. Oudere firmware serveerde in plaats daarvan `/nodes/<id>/metrics`; doet jouw bridge dat nog, werk hem dan eerst bij via de Tibber-app.
+
+De [meterwaarden](../entities/#de-meter) komen over het livekanaal van de bridge (`/ws`), en [API-tokens](../setup/#inloggen-met-een-api-token) worden aangemaakt op de webpagina van de bridge. Beide zijn gebouwd en getest met bridge-firmware 2064 van december 2026.

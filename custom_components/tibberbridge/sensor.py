@@ -1,5 +1,6 @@
 """Sensors: the bridge's Wi-Fi and boot time, the Pulse's battery,
-temperature, radio link and boot time."""
+temperature, radio link and boot time - and, from the live channel, what
+the meter itself reports."""
 
 from __future__ import annotations
 
@@ -14,20 +15,26 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
+    DEGREE,
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
     PERCENTAGE,
     EntityCategory,
+    UnitOfElectricCurrent,
     UnitOfElectricPotential,
+    UnitOfEnergy,
+    UnitOfFrequency,
+    UnitOfPower,
     UnitOfTemperature,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
 
 from .const import (
-    BATTERY_EMPTY_VOLTS,
-    BATTERY_FULL_VOLTS,
+    BATTERY_CURVES,
     BATTERY_HYSTERESIS,
     CONF_BATTERY_CRITICAL,
     CONF_BATTERY_WARN,
@@ -41,6 +48,7 @@ from .const import (
     STATUS_BATTERY_LOW,
     STATUS_BRIDGE_OFFLINE,
     STATUS_CLOUD_OFFLINE,
+    STATUS_LIVE_DOWN,
     STATUS_NO_METER_DATA,
     STATUS_OK,
     STATUS_OPTIONS,
@@ -52,8 +60,9 @@ from .const import (
     STATUS_WIFI_WEAK,
     SIGNAL_THRESHOLDS,
 )
-from .coordinator import TibberBridgeCoordinator, battery_percent
+from .coordinator import TibberBridgeCoordinator
 from .entity import BridgeEntity, NodeEntity, async_add_node_entities, boot_time
+from .live import signal_live
 
 # How far a boot time kept across a restart of Home Assistant may lie from
 # the one worked out afresh and still be the same boot - see boot_time. The
@@ -82,6 +91,30 @@ async def async_setup_entry(
             NodeSignal(coordinator, node_id),
             NodeLastBoot(coordinator, node_id),
         ],
+    )
+
+    # The meter's readings exist once a telegram has brought them: which
+    # ones a meter sends is not known before, and a bridge without the live
+    # channel sends none.
+    live_added: set[tuple[int, str]] = set()
+
+    @callback
+    def _live(eui: str) -> None:
+        node_id = coordinator.node_of_eui(eui)
+        if node_id is None:
+            return
+        new = [
+            key
+            for key in coordinator.live.readings.get(eui, {})
+            if key in LIVE_SENSORS and (node_id, key) not in live_added
+        ]
+        if not new:
+            return
+        live_added.update((node_id, key) for key in new)
+        async_add_entities([NodeLiveSensor(coordinator, node_id, key) for key in new])
+
+    entry.async_on_unload(
+        async_dispatcher_connect(hass, signal_live(entry.entry_id), _live)
     )
 
 
@@ -228,7 +261,7 @@ class BridgeStatus(BridgeEntity, RestoreEntity, SensorEntity):
             metrics = (data.metrics.get(node_id) or {}).get("node") or {}
             if metrics.get("usb_power"):
                 continue
-            percent = battery_percent(metrics.get("battery_voltage"))
+            percent = coordinator.battery(metrics.get("battery_voltage"))
             if percent is None:
                 continue
             key = f"battery_{node_id}"
@@ -283,6 +316,11 @@ class BridgeStatus(BridgeEntity, RestoreEntity, SensorEntity):
                 return STATUS_NO_METER_DATA, "bad", self._pulse(node_id, data.nodes[node_id]), levels
         if bad:
             return (*bad[0], levels)
+        # Every poll answers and every Pulse is on the air, yet the live
+        # channel gives nothing: refused (the token was removed, or has no
+        # "stream"), or broken off. Its sensors are unavailable then.
+        if coordinator.live.down(coordinator.offline_after):
+            return STATUS_LIVE_DOWN, "warn", {}, levels
         if weak:
             return (*weak[0], levels)
         if data.status.get("ota_update_running"):
@@ -400,9 +438,9 @@ def _report_time(report: dict[str, Any]) -> datetime | None:
 
 
 class NodeBattery(NodeEntity, SensorEntity):
-    """The battery as a percentage: a straight line from BATTERY_EMPTY_VOLTS
-    to BATTERY_FULL_VOLTS, so an estimate. The voltage sensor beside it
-    is the measurement."""
+    """The battery as a percentage: read off the curve of the kind of cell
+    set in the options (BATTERY_CURVES), so an estimate. The voltage sensor
+    beside it is the measurement."""
 
     _attr_device_class = SensorDeviceClass.BATTERY
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -413,14 +451,15 @@ class NodeBattery(NodeEntity, SensorEntity):
 
     @property
     def native_value(self) -> int | None:
-        return battery_percent(self.metrics.get("battery_voltage"))
+        return self.coordinator.battery(self.metrics.get("battery_voltage"))
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return {
             "voltage": self.metrics.get("battery_voltage"),
-            "empty_at": BATTERY_EMPTY_VOLTS,
-            "full_at": BATTERY_FULL_VOLTS,
+            "battery_type": self.coordinator.battery_type,
+            "empty_at": BATTERY_CURVES[self.coordinator.battery_type][-1][0],
+            "full_at": BATTERY_CURVES[self.coordinator.battery_type][0][0],
         }
 
 
@@ -506,3 +545,143 @@ class NodeLastBoot(NodeEntity, _LastBoot):
         if reported is None or not isinstance(up_ms, (int, float)):
             return None
         return reported - timedelta(milliseconds=up_ms), up_ms
+
+
+# ---- the meter, from the live channel
+
+_POWER = (SensorDeviceClass.POWER, UnitOfPower.WATT, SensorStateClass.MEASUREMENT, 0)
+_ENERGY = (
+    SensorDeviceClass.ENERGY,
+    UnitOfEnergy.KILO_WATT_HOUR,
+    SensorStateClass.TOTAL_INCREASING,
+    3,
+)
+_VOLTAGE = (
+    SensorDeviceClass.VOLTAGE,
+    UnitOfElectricPotential.VOLT,
+    SensorStateClass.MEASUREMENT,
+    1,
+)
+_CURRENT = (
+    SensorDeviceClass.CURRENT,
+    UnitOfElectricCurrent.AMPERE,
+    SensorStateClass.MEASUREMENT,
+    2,
+)
+_FREQUENCY = (
+    SensorDeviceClass.FREQUENCY,
+    UnitOfFrequency.HERTZ,
+    SensorStateClass.MEASUREMENT,
+    1,
+)
+_ANGLE = (None, DEGREE, SensorStateClass.MEASUREMENT, 1)
+# Key (see sml.OBIS_KEYS) -> device class, unit, state class, decimals shown.
+LIVE_SENSORS = {
+    "power": _POWER,
+    "power_l1": _POWER,
+    "power_l2": _POWER,
+    "power_l3": _POWER,
+    "last_meter_consumption": _ENERGY,
+    "last_meter_consumption_t1": _ENERGY,
+    "last_meter_consumption_t2": _ENERGY,
+    "last_meter_consumption_t3": _ENERGY,
+    "last_meter_consumption_t4": _ENERGY,
+    "last_meter_production": _ENERGY,
+    "last_meter_production_t1": _ENERGY,
+    "last_meter_production_t2": _ENERGY,
+    "last_meter_production_t3": _ENERGY,
+    "last_meter_production_t4": _ENERGY,
+    "voltage_phase1": _VOLTAGE,
+    "voltage_phase2": _VOLTAGE,
+    "voltage_phase3": _VOLTAGE,
+    "current_l1": _CURRENT,
+    "current_l2": _CURRENT,
+    "current_l3": _CURRENT,
+    "frequency": _FREQUENCY,
+    "phase_angle_voltage_l2": _ANGLE,
+    "phase_angle_voltage_l3": _ANGLE,
+    "phase_angle_current_l1": _ANGLE,
+    "phase_angle_current_l2": _ANGLE,
+    "phase_angle_current_l3": _ANGLE,
+}
+
+
+class NodeLiveSensor(NodeEntity, SensorEntity):
+    """One reading of the meter, as its last telegram gave it. Pushed by
+    the bridge every few seconds, not polled; unavailable once no telegram
+    has come for as long as a Pulse may be silent before it counts as
+    disconnected."""
+
+    def __init__(self, coordinator: TibberBridgeCoordinator, node_id: int, key: str) -> None:
+        super().__init__(coordinator, node_id, key)
+        self._key = key
+        self._cancel_silence = None
+        self._written: float | None = None
+        (
+            self._attr_device_class,
+            self._attr_native_unit_of_measurement,
+            self._attr_state_class,
+            self._attr_suggested_display_precision,
+        ) = LIVE_SENSORS[key]
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            async_dispatcher_connect(
+                self.hass, signal_live(self.coordinator.entry.entry_id), self._telegram
+            )
+        )
+        self.async_on_remove(self._disarm)
+        self._arm()
+
+    @callback
+    def _telegram(self, eui: str) -> None:
+        if eui != self.coordinator.node_eui(self.node_id):
+            return
+        self._arm()
+        # The meter sends every few seconds; written at most as often as
+        # the options say, with the reading of that moment.
+        now = self.hass.loop.time()
+        if (
+            self._written is not None
+            and self.available
+            and now - self._written < self.coordinator.live_interval
+        ):
+            return
+        self._written = now
+        self.async_write_ha_state()
+
+    @callback
+    def _arm(self) -> None:
+        """Look again once the reading is too old to stand: a bridge that
+        has stopped answering is polled, but its entities are not told
+        with every poll that fails."""
+        self._disarm()
+        self._cancel_silence = async_call_later(
+            self.hass, self.coordinator.offline_after + 1, self._silent
+        )
+
+    @callback
+    def _disarm(self) -> None:
+        if self._cancel_silence is not None:
+            self._cancel_silence()
+            self._cancel_silence = None
+
+    @callback
+    def _silent(self, _now) -> None:
+        self._cancel_silence = None
+        self._written = None
+        self.async_write_ha_state()
+
+    @property
+    def available(self) -> bool:
+        # Not the poll's availability: the channel is its own connection.
+        eui = self.coordinator.node_eui(self.node_id)
+        return eui is not None and self.coordinator.live.fresh(
+            eui, self.coordinator.offline_after
+        )
+
+    @property
+    def native_value(self) -> float | None:
+        eui = self.coordinator.node_eui(self.node_id)
+        return self.coordinator.live.readings.get(eui or "", {}).get(self._key)

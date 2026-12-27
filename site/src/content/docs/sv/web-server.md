@@ -1,7 +1,9 @@
 ---
 title: "Slå på webbservern"
-description: "Slå på Tibber Bridgens egen webbserver, som integrationen läser, och vilken firmware som krävs."
+description: "Slå på Tibber Bridgens webbserver för inloggning med användarnamn och lösenord, och vilken firmware integrationen kräver."
 ---
+
+Behövs bara för att logga in med användarnamnet och lösenordet. Med en [API-token](../setup/#logga-in-med-en-api-token) behöver ingenting slås på.
 
 Tibber levererar Bridgen med webbservern avstängd. Gör så här en gång, sedan förblir den påslagen:
 
@@ -13,3 +15,5 @@ Tibber levererar Bridgen med webbservern avstängd. Gör så här en gång, seda
 ## Firmware
 
 Sökvägarna som integrationen läser (`/status.json`, `/nodes.json`, `/node_metrics.json` - och `/params.json` en gång, för Bridgens namn och MAC-adress) är de som finns i Bridgens firmware från 2025 och 2026. Äldre firmware levererade `/nodes/<id>/metrics` i stället; om din Bridge fortfarande gör det, uppdatera den först via Tibber-appen.
+
+[Mätarvärdena](../entities/#mätaren) kommer över Bridgens livekanal (`/ws`), och [API-tokens](../setup/#logga-in-med-en-api-token) skapas på Bridgens webbsida. Båda har byggts och testats med Bridgens firmware 2064 från december 2026.

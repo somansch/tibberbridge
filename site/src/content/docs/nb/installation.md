@@ -3,7 +3,7 @@ title: "Installasjon"
 description: "Installere integrasjonen via Marketplace (HACS) eller for hånd."
 ---
 
-Krever Home Assistant **2024.12** eller nyere, og at bridgens webserver er [slått på](../web-server/).
+Krever Home Assistant **2024.12** eller nyere, og en pålogging til bridgen: et [API-token](../setup/#logge-på-med-et-api-token) fra nettsiden dens, eller - for brukernavnet og passordet - at bridgens webserver er [slått på](../web-server/).
 
 ## Hva du får
 
@@ -11,7 +11,7 @@ Tre ting, i én nedlasting:
 
 - Selve **integrasjonen**.
 - **[Tibber Bridge-kortet](../card/)**. Det leveres av integrasjonen og gis til hvert dashbord, så det er ingen fil å kopiere til `www` og ingen ressurs å registrere.
-  Etter den første installasjonen laster du dashbordsiden én gang - en side som allerede er åpen, har ingenting av kortet ennå. Fra da av når en oppdatering hver åpne side av seg selv: etter at Home Assistant har startet på nytt, sjekker kortet hvilken versjon som leveres, og tar over den nye på stedet, uten ny innlasting og uten en hurtigbuffer å tømme.
+  Etter den første installasjonen laster du dashbordsiden én gang - en side som allerede er åpen, har ingenting av kortet ennå. Fra da av når en oppdatering hver åpne side av seg selv: etter at Home Assistant har startet på nytt, sjekker kortet hvilken versjon som leveres, og tar i bruk den nye på stedet, uten ny innlasting og uten en hurtigbuffer å tømme.
 - **[Blueprinten Status Alerts](../blueprint/)**, som legges i `config/blueprints/automation/tibberbridge/` ved oppstart.
 
 ## Marketplace (HACS)

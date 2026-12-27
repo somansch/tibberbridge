@@ -21,7 +21,7 @@
     "title_before": "Je Tibber Bridge en Pulse, ",
     "title_em": "in de gaten gehouden",
     "title_after": " vanuit je eigen netwerk.",
-    "lede": "Of de bridge online is en met Tibber praat, hoe het met zijn wifi en de radioverbinding gaat, en hoe vol de batterijen van de Pulse zijn – uitgelezen uit de bridge zelf, met een kaart die het allemaal laat zien.",
+    "lede": "Of de bridge online is en met Tibber praat, hoe het met zijn wifi en de radioverbinding gaat, hoe vol de batterijen van de Pulse zijn en, als je wilt, wat de meter om de paar seconden aangeeft – uitgelezen uit de bridge zelf, met een kaart die het allemaal laat zien.",
     "marketplace": "Openen in de Marketplace",
     "reasons": [
       [
@@ -30,9 +30,14 @@
         "De batterijspanning van de Pulse en een geschatte lading zijn sensoren, met een eigen waarschuwingsdrempel en kritieke drempel. De kaart tekent het verloop van de batterij sinds je ze voor het laatst hebt vervangen."
       ],
       [
+        "W · kWh",
+        "Lees de meter rechtstreeks uit",
+        "Het vermogen, de meterstanden, spanningen en stromen van de meter worden entiteiten, om de paar seconden door de bridge verstuurd – niet via de cloud van Tibber. Ingeschakeld wanneer je dat wilt."
+      ],
+      [
         "1 sensor",
         "Meteen weten wanneer er iets uitvalt",
-        "Eén Status-sensor zegt wat er mis is: de bridge reageert niet, geen verbinding met Tibber, een Pulse die de bridge niet meer hoort, of een Pulse die niets van de meter leest."
+        "Eén Status-sensor zegt wat er mis is – de bridge reageert niet, geen verbinding met Tibber, een Pulse die zwijgt of niets van de meter leest. De meegeleverde blueprint Status Alerts maakt er een pushmelding of een gesproken aankondiging van, zonder YAML."
       ],
       [
         "dBm",
@@ -42,12 +47,7 @@
       [
         "LAN",
         "Niets verlaat het huis",
-        "Alles komt van de eigen webserver van de bridge in je netwerk. Een cloudaccount of een token is niet nodig."
-      ],
-      [
-        "0 YAML",
-        "Meldingen uit een blueprint",
-        "De meegeleverde blueprint Status Alerts maakt van de Status-sensor een pushmelding, een gesproken aankondiging of wat je verder al gebruikt."
+        "Alles komt van de bridge zelf, in je netwerk. Een cloudaccount is niet nodig."
       ],
       [
         "3 weergaven",
@@ -58,7 +58,7 @@
   },
   "playground": {
     "eyebrow": "Speeltuin",
-    "title": "Verander het. Maak het stuk. Kijk hoe hij het je vertelt.",
+    "title": "Verander hem. Maak hem stuk. Kijk hoe hij het je vertelt.",
     "text": "Links staat de eigen visuele editor van de kaart, met elke optie die hij heeft – geen YAML en geen card-mod. Het tweede tabblad is de bridge: wat ermee mis kan gaan, de batterij van de Pulse en de twee signalen.",
     "tab_editor": "Kaarteditor",
     "tab_station": "Bridge en Pulse",
@@ -110,8 +110,8 @@
     "title": "In vier stappen naar de kaart.",
     "steps": [
       [
-        "Zet de webserver van de bridge aan",
-        "Eén keer, in de eigen access-pointmodus van de bridge. Hij blijft aan."
+        "Maak een API-token aan",
+        "Op de webpagina van de bridge, vanaf firmware 2064. Of zet de webserver van de bridge één keer aan en log in met het wachtwoord."
       ],
       [
         "Installeer de integratie",
@@ -119,7 +119,7 @@
       ],
       [
         "Voeg de integratie toe",
-        "{settings} → {devices_services}: Home Assistant vindt de bridge vanzelf. Vul de gebruikersnaam admin in en het wachtwoord dat op de bridge is gedrukt."
+        "{settings} → {devices_services}: Home Assistant vindt de bridge vanzelf. Log in met een API-token van de bridge, of met de gebruikersnaam admin en het wachtwoord dat op de bridge is gedrukt."
       ],
       [
         "Zet de kaart op een dashboard",

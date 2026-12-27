@@ -2,6 +2,21 @@
 
 All notable changes to this integration are documented here.
 
+## v2.0.0
+
+### Added
+- **The meter's own values, read from the bridge.** Power, the meter readings for consumption and production (with tariffs 1 to 4 where the meter sends them), voltage and current per phase, the frequency and the phase angles become entities of the Pulse. They come over the bridge's live channel, which sends a reading every few seconds, and not through Tibber's cloud. The entities are named as in Home Assistant's own Tibber integration where that has the same reading. It is off by default: tick **Read meter values** when adding the bridge, or switch it on later in the options under **Meter**. Only meters that speak SML are read, and the bridge needs a firmware with the live channel - it was built and tested with firmware 2064 of December 2026.
+- **How often the meter values are written.** The option **Write meter values at most every** (10 seconds by default) keeps the database small; 0 writes every reading.
+- **Sign in with an API token.** The bridge firmware of December 2026 can issue API tokens on its web page. A token with the permissions `auth` and `stream` takes the place of the username and the password, in setup, in **Reconfigure** and when Home Assistant asks for the sign-in again; the integration then stores no password. Username and password work as before.
+- **Battery type.** A new option for the kind of cells in the Pulse: lithium, alkaline or rechargeable NiMH. With a type chosen, the Battery sensor follows that type's curve instead of the straight line from 2.5 V to 3.5 V - lithium cells hold about 3.5 V for most of their life and then fall within weeks, which the straight line shows as a nearly full battery to the end. The curves are estimates: the lithium one is fitted to the readings of a single Pulse over two sets of cells, the NiMH one has no measurement behind it. Left at **Not set**, nothing changes.
+- **Status reports a live channel that gives nothing.** With the meter values switched on, the Status sensor reads `live_channel_down` (a warning) when the bridge refuses the live channel - a token that was removed, or one without `stream` - or when the channel has given readings and then stays silent for as long as a Pulse may be silent. The card's pill, its status texts in the editor and the Status Alerts blueprint know the new state.
+
+### Changed
+- **Switching the meter values off deletes their entities.** With their history and their long-term statistics, after a question that needs a tick; closing the dialog instead keeps everything.
+
+### Fixed
+- **No warning in the log after Reconfigure.** Newer Home Assistant versions wrote "has an update listener and should use it for scheduling a reload" after the address or the sign-in was changed.
+
 ## v1.3.3
 
 ### Fixed

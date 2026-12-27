@@ -47,6 +47,10 @@ De weergave Route in elke toestand van de [Status-sensor](../entities/), met het
 
 `radio_weak` - Het radiosignaal zit onder zijn drempel voor zwak. `radio_critical`, `wifi_weak` en `wifi_critical` zien er op hun verbinding hetzelfde uit, kritiek in de probleemkleur.
 
+## live_channel_down
+
+`live_channel_down` - De meterwaarden zijn ingeschakeld, maar het livekanaal van de bridge levert niets. Het label zegt dat in de waarschuwingskleur.
+
 ## updating
 
 ![De kaart in de toestand updating](/tibberbridge/docs/tibberbridge-updating.gif)

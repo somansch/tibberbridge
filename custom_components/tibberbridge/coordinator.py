@@ -20,17 +20,24 @@ from homeassistant.util import dt as dt_util
 
 from .api import TibberBridgeAuthError, TibberBridgeClient, TibberBridgeError, is_mac
 from .const import (
-    BATTERY_EMPTY_VOLTS,
-    BATTERY_FULL_VOLTS,
+    BATTERY_CURVES,
+    CONF_BATTERY_TYPE,
+    CONF_LIVE,
+    CONF_LIVE_INTERVAL,
+    DEFAULT_LIVE_INTERVAL,
+    DEFAULT_BATTERY_TYPE,
     CONF_NODES,
     CONF_OFFLINE_AFTER,
+    CONF_TOKEN,
     DEFAULT_OFFLINE_AFTER,
     DEFAULT_SCAN_INTERVAL,
+    DEFAULT_USERNAME,
     DOMAIN,
     MANUFACTURER,
     MODEL_BRIDGE,
     NODE_MODELS,
 )
+from .live import LiveChannel
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -43,13 +50,18 @@ VIA_DEVICE_ID = "via_device_id" in getattr(DeviceInfo, "__annotations__", {})
 NODE_IDENTITY = ("node_id", "eui", "model", "product_model", "version")
 
 
-def battery_percent(volts: float | None) -> int | None:
-    """The battery as a share of the way from empty to full, a straight
-    line - the one estimate the integration and the card agree on."""
-    if not isinstance(volts, (int, float)):
+def battery_percent(volts: float | None, kind: str = DEFAULT_BATTERY_TYPE) -> int | None:
+    """The charge the voltage stands for, along the curve of that kind of
+    cell - the one estimate the integration and the card agree on."""
+    if isinstance(volts, bool) or not isinstance(volts, (int, float)):
         return None
-    share = (volts - BATTERY_EMPTY_VOLTS) / (BATTERY_FULL_VOLTS - BATTERY_EMPTY_VOLTS)
-    return round(max(0.0, min(1.0, share)) * 100)
+    curve = BATTERY_CURVES.get(kind, BATTERY_CURVES[DEFAULT_BATTERY_TYPE])
+    if volts >= curve[0][0]:
+        return curve[0][1]
+    for (high_v, high_p), (low_v, low_p) in zip(curve, curve[1:]):
+        if volts >= low_v:
+            return round(low_p + (volts - low_v) / (high_v - low_v) * (high_p - low_p))
+    return curve[-1][1]
 
 
 def empty_report(report: dict[str, Any]) -> bool:
@@ -88,12 +100,17 @@ class TibberBridgeCoordinator(DataUpdateCoordinator[BridgeData]):
         # Whether the bridge has been asked for its MAC since this start -
         # see _adopt_mac.
         self._mac_asked = False
+        session = async_get_clientsession(hass)
         self.client = TibberBridgeClient(
-            async_get_clientsession(hass),
+            session,
             entry.data[CONF_HOST],
-            entry.data[CONF_USERNAME],
-            entry.data[CONF_PASSWORD],
+            entry.data.get(CONF_USERNAME, DEFAULT_USERNAME),
+            entry.data.get(CONF_PASSWORD, ""),
+            entry.data.get(CONF_TOKEN),
         )
+        # The meter's telegrams as they arrive - see live.py. Started by
+        # the entry's setup, once the entities are there to take them.
+        self.live = LiveChannel(hass, entry, self.client, session)
         super().__init__(
             hass,
             _LOGGER,
@@ -103,6 +120,25 @@ class TibberBridgeCoordinator(DataUpdateCoordinator[BridgeData]):
                 seconds=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
             ),
         )
+
+    @property
+    def battery_type(self) -> str:
+        kind = self.entry.options.get(CONF_BATTERY_TYPE, DEFAULT_BATTERY_TYPE)
+        return kind if kind in BATTERY_CURVES else DEFAULT_BATTERY_TYPE
+
+    def battery(self, volts: float | None) -> int | None:
+        """The charge in percent, for the kind of cell set in the options."""
+        return battery_percent(volts, self.battery_type)
+
+    @property
+    def live_enabled(self) -> bool:
+        """Whether the meter's readings are wanted - an option, off unless
+        it was switched on."""
+        return bool(self.entry.options.get(CONF_LIVE, False))
+
+    @property
+    def live_interval(self) -> int:
+        return self.entry.options.get(CONF_LIVE_INTERVAL, DEFAULT_LIVE_INTERVAL)
 
     @property
     def offline_after(self) -> int:
@@ -268,6 +304,18 @@ class TibberBridgeCoordinator(DataUpdateCoordinator[BridgeData]):
     @property
     def bridge_device(self) -> DeviceInfo:
         return DeviceInfo(**self._bridge_device_fields())
+
+    def node_eui(self, node_id: int) -> str | None:
+        """A Pulse's EUI as the live channel names it: lower case."""
+        node = self.data.nodes.get(node_id, {}) if self.data else {}
+        eui = node.get("eui")
+        return eui.lower() if isinstance(eui, str) and eui else None
+
+    def node_of_eui(self, eui: str) -> int | None:
+        for node_id in self.data.nodes if self.data else ():
+            if self.node_eui(node_id) == eui:
+                return node_id
+        return None
 
     def node_device(self, node_id: int) -> DeviceInfo:
         node = self.data.nodes.get(node_id, {}) if self.data else {}

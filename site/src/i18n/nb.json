@@ -21,7 +21,7 @@
     "title_before": "Din Tibber Bridge og Pulse, ",
     "title_em": "overvåket",
     "title_after": " fra ditt eget nettverk.",
-    "lede": "Om bridgen er online og har kontakt med Tibber, hvordan det står til med Wi-Fi-et og radioforbindelsen, og hvor fulle batteriene i Pulsen er – lest fra bridgen selv, med et kort som viser alt sammen.",
+    "lede": "Om bridgen er online og har kontakt med Tibber, hvordan det står til med Wi-Fi-et og radioforbindelsen, hvor fulle batteriene i Pulsen er og, om du vil, hva måleren viser med noen sekunders mellomrom – lest fra bridgen selv, med et kort som viser alt sammen.",
     "marketplace": "Åpne i Marketplace",
     "reasons": [
       [
@@ -30,9 +30,14 @@
         "Pulsens batterispenning og et anslått batterinivå er sensorer, med en varslingsterskel og en kritisk terskel du selv setter. Kortet tegner batteriets forløp siden du sist byttet."
       ],
       [
+        "W · kWh",
+        "Les måleren direkte",
+        "Målerens effekt, målerstander, spenninger og strømmer blir entiteter, sendt fra bridgen med noen sekunders mellomrom – ikke via Tibbers sky. Slås på når du vil ha det."
+      ],
+      [
         "1 sensor",
         "Få beskjed med en gang noe svikter",
-        "Én Status-sensor sier hva som er galt: bridgen svarer ikke, ingen tilkobling til Tibber, en Pulse bridgen ikke lenger hører, eller en som ikke leser noe fra måleren."
+        "Én Status-sensor sier hva som er galt – bridgen svarer ikke, ingen tilkobling til Tibber, en Pulse som er taus eller ikke leser noe fra måleren. Den medfølgende blueprinten Status Alerts gjør det om til et pushvarsel eller en opplest melding, uten YAML."
       ],
       [
         "dBm",
@@ -42,12 +47,7 @@
       [
         "LAN",
         "Ingenting forlater huset",
-        "Alt kommer fra bridgens egen webserver i nettverket ditt. Du trenger verken skykonto eller token."
-      ],
-      [
-        "0 YAML",
-        "Varsler fra en blueprint",
-        "Den medfølgende blueprinten Status Alerts gjør Status-sensoren om til et pushvarsel, en opplest melding eller det du ellers bruker fra før."
+        "Alt kommer fra bridgen selv, i nettverket ditt. Du trenger ingen skykonto."
       ],
       [
         "3 formater",
@@ -110,8 +110,8 @@
     "title": "Fire steg til kortet.",
     "steps": [
       [
-        "Slå på bridgens webserver",
-        "Én gang, i bridgens egen tilgangspunktmodus. Den blir stående på."
+        "Opprett et API-token",
+        "På bridgens nettside, fra fastvare 2064. Eller slå på bridgens webserver én gang og logg på med passordet."
       ],
       [
         "Installer integrasjonen",
@@ -119,7 +119,7 @@
       ],
       [
         "Legg til integrasjonen",
-        "{settings} → {devices_services}: Home Assistant finner bridgen av seg selv. Skriv inn brukernavnet admin og passordet som står trykt på bridgen."
+        "{settings} → {devices_services}: Home Assistant finner bridgen av seg selv. Logg på med et API-token fra bridgen, eller med brukernavnet admin og passordet som står trykt på bridgen."
       ],
       [
         "Sett kortet på et dashbord",

@@ -1,4 +1,5 @@
-"""Config flow: the bridge's address and the web server's credentials."""
+"""Config flow: the bridge's address and the sign-in to its web server -
+an API token, or the username and password."""
 
 from __future__ import annotations
 
@@ -24,27 +25,37 @@ from .api import (
     normalize_host,
 )
 from .const import (
+    BATTERY_CURVES,
     CONF_BATTERY_CRITICAL,
+    CONF_BATTERY_TYPE,
     CONF_BATTERY_WARN,
+    CONF_LIVE,
+    CONF_LIVE_INTERVAL,
     CONF_OFFLINE_AFTER,
+    CONF_TOKEN,
     DEFAULT_BATTERY_CRITICAL,
+    DEFAULT_BATTERY_TYPE,
     DEFAULT_BATTERY_WARN,
+    DEFAULT_LIVE_INTERVAL,
     DEFAULT_OFFLINE_AFTER,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_USERNAME,
     DOMAIN,
     MAX_BATTERY_CRITICAL,
     MAX_BATTERY_WARN,
+    MAX_LIVE_INTERVAL,
     MAX_OFFLINE_AFTER,
     MAX_SCAN_INTERVAL,
     MIN_BATTERY_CRITICAL,
     MIN_BATTERY_WARN,
+    MIN_LIVE_INTERVAL,
     MIN_OFFLINE_AFTER,
     MIN_SCAN_INTERVAL,
     SIGNAL_THRESHOLDS,
     thresholds_in_order,
 )
 from .discovery import async_find_bridges, mac_suffix
+from .live import async_remove_live_entities, live_entity_ids
 
 if TYPE_CHECKING:
     from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
@@ -52,6 +63,50 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 PASSWORD = selector({"text": {"type": "password"}})
+
+CREDENTIAL_KEYS = (CONF_TOKEN, CONF_USERNAME, CONF_PASSWORD)
+
+
+def _credential_fields(values: dict[str, Any], *, suggest: bool = False) -> dict:
+    """The sign-in's three fields: the token, or the username and password.
+    A token that is filled in is what is used. `suggest` puts the stored
+    secrets into the form - for Reconfigure, where they are to be seen."""
+
+    def secret(key: str):
+        if suggest and values.get(key):
+            return vol.Optional(key, description={"suggested_value": values[key]})
+        return vol.Optional(key)
+
+    return {
+        secret(CONF_TOKEN): PASSWORD,
+        vol.Optional(
+            CONF_USERNAME, default=values.get(CONF_USERNAME) or DEFAULT_USERNAME
+        ): str,
+        secret(CONF_PASSWORD): PASSWORD,
+    }
+
+
+def _credentials(user_input: dict[str, Any]) -> dict[str, str]:
+    """What of the form is kept with the entry: the token alone when there
+    is one, else the username and password."""
+    token = (user_input.get(CONF_TOKEN) or "").strip()
+    if token:
+        return {CONF_TOKEN: token}
+    return {
+        CONF_USERNAME: user_input.get(CONF_USERNAME) or DEFAULT_USERNAME,
+        CONF_PASSWORD: user_input.get(CONF_PASSWORD) or "",
+    }
+
+
+def _live_field(user_input: dict[str, Any] | None) -> dict:
+    """The setup forms' tick for the meter's readings."""
+    return {
+        vol.Optional(CONF_LIVE, default=bool((user_input or {}).get(CONF_LIVE))): bool
+    }
+
+
+def _without_credentials(data) -> dict[str, Any]:
+    return {key: value for key, value in data.items() if key not in CREDENTIAL_KEYS}
 
 
 def _is_ip(host: str | None) -> bool:
@@ -119,12 +174,19 @@ class TibberBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
         self._discovered_host: str | None = None
 
     async def _async_try(
-        self, host: str, username: str, password: str
+        self, host: str, user_input: dict[str, Any]
     ) -> tuple[dict[str, str], dict[str, str]]:
         """Talk to the bridge once. Returns the form errors and, when
         there are none, the bridge's identity."""
+        credentials = _credentials(user_input)
+        if not credentials.get(CONF_TOKEN) and not credentials.get(CONF_PASSWORD):
+            return {"base": "credentials_missing"}, {}
         client = TibberBridgeClient(
-            async_get_clientsession(self.hass), host, username, password
+            async_get_clientsession(self.hass),
+            host,
+            credentials.get(CONF_USERNAME, ""),
+            credentials.get(CONF_PASSWORD, ""),
+            credentials.get(CONF_TOKEN),
         )
         try:
             await client.async_status()
@@ -160,11 +222,9 @@ class TibberBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
             title = f"Tibber Bridge {identity.get('hostname') or host}"
         return self.async_create_entry(
             title=title,
-            data={
-                CONF_HOST: host,
-                CONF_USERNAME: user_input[CONF_USERNAME],
-                CONF_PASSWORD: user_input[CONF_PASSWORD],
-            },
+            data={CONF_HOST: host, **_credentials(user_input)},
+            # The meter's readings are an option, off unless ticked here.
+            options={CONF_LIVE: True} if user_input.get(CONF_LIVE) else {},
         )
 
     def _host_field(self, typed: str | None):
@@ -193,9 +253,7 @@ class TibberBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             host = normalize_host(user_input[CONF_HOST])
-            errors, identity = await self._async_try(
-                host, user_input[CONF_USERNAME], user_input[CONF_PASSWORD]
-            )
+            errors, identity = await self._async_try(host, user_input)
             if not errors:
                 return await self._async_create(host, user_input, identity)
         if self._found is None:
@@ -206,11 +264,8 @@ class TibberBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 host_key: host_selector,
-                vol.Required(
-                    CONF_USERNAME,
-                    default=(user_input or {}).get(CONF_USERNAME, DEFAULT_USERNAME),
-                ): str,
-                vol.Required(CONF_PASSWORD): PASSWORD,
+                **_credential_fields(user_input or {}),
+                **_live_field(user_input),
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
@@ -256,19 +311,11 @@ class TibberBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
         assert host is not None
         errors: dict[str, str] = {}
         if user_input is not None:
-            errors, identity = await self._async_try(
-                host, user_input[CONF_USERNAME], user_input[CONF_PASSWORD]
-            )
+            errors, identity = await self._async_try(host, user_input)
             if not errors:
                 return await self._async_create(host, user_input, identity)
         schema = vol.Schema(
-            {
-                vol.Required(
-                    CONF_USERNAME,
-                    default=(user_input or {}).get(CONF_USERNAME, DEFAULT_USERNAME),
-                ): str,
-                vol.Required(CONF_PASSWORD): PASSWORD,
-            }
+            {**_credential_fields(user_input or {}), **_live_field(user_input)}
         )
         return self.async_show_form(
             step_id="zeroconf_confirm",
@@ -284,9 +331,7 @@ class TibberBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
         values = {**entry.data, **(user_input or {})}
         if user_input is not None:
             host = normalize_host(user_input[CONF_HOST])
-            errors, identity = await self._async_try(
-                host, user_input[CONF_USERNAME], user_input[CONF_PASSWORD]
-            )
+            errors, identity = await self._async_try(host, user_input)
             if not errors:
                 # A bridge set up by its MAC must still be that bridge. One
                 # known by its address (the MAC could not be read then) has
@@ -306,25 +351,26 @@ class TibberBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
                         return self.async_abort(reason="wrong_device")
                     else:
                         updates["unique_id"] = mac
-                return self.async_update_reload_and_abort(
+                # The sign-in is replaced as a whole: a token takes the
+                # place of the username and password, and the other way.
+                # Updated and reloaded by hand: Home Assistant's own helper
+                # for this complains about an entry that has an update
+                # listener, and this one's listener is for the options.
+                self.hass.config_entries.async_update_entry(
                     entry,
-                    data_updates={
+                    data={
+                        **_without_credentials(entry.data),
                         CONF_HOST: host,
-                        CONF_USERNAME: user_input[CONF_USERNAME],
-                        CONF_PASSWORD: user_input[CONF_PASSWORD],
+                        **_credentials(user_input),
                     },
                     **updates,
                 )
+                self.hass.config_entries.async_schedule_reload(entry.entry_id)
+                return self.async_abort(reason="reconfigure_successful")
         schema = vol.Schema(
             {
                 vol.Required(CONF_HOST, default=values.get(CONF_HOST, "")): str,
-                vol.Required(
-                    CONF_USERNAME, default=values.get(CONF_USERNAME, DEFAULT_USERNAME)
-                ): str,
-                vol.Required(
-                    CONF_PASSWORD,
-                    description={"suggested_value": values.get(CONF_PASSWORD, "")},
-                ): PASSWORD,
+                **_credential_fields(values, suggest=True),
             }
         )
         return self.async_show_form(
@@ -342,28 +388,15 @@ class TibberBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
         assert entry is not None
         errors: dict[str, str] = {}
         if user_input is not None:
-            errors, _ = await self._async_try(
-                entry.data[CONF_HOST], user_input[CONF_USERNAME], user_input[CONF_PASSWORD]
-            )
+            errors, _ = await self._async_try(entry.data[CONF_HOST], user_input)
             if not errors:
                 self.hass.config_entries.async_update_entry(
                     entry,
-                    data={
-                        **entry.data,
-                        CONF_USERNAME: user_input[CONF_USERNAME],
-                        CONF_PASSWORD: user_input[CONF_PASSWORD],
-                    },
+                    data={**_without_credentials(entry.data), **_credentials(user_input)},
                 )
                 await self.hass.config_entries.async_reload(entry.entry_id)
                 return self.async_abort(reason="reauth_successful")
-        schema = vol.Schema(
-            {
-                vol.Required(
-                    CONF_USERNAME, default=entry.data.get(CONF_USERNAME, DEFAULT_USERNAME)
-                ): str,
-                vol.Required(CONF_PASSWORD): PASSWORD,
-            }
-        )
+        schema = vol.Schema(_credential_fields(user_input or entry.data))
         return self.async_show_form(
             step_id="reauth_confirm",
             data_schema=schema,
@@ -379,16 +412,37 @@ class TibberBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
 
 class TibberBridgeOptionsFlow(OptionsFlow):
 
+    def __init__(self) -> None:
+        # The options typed, held while the question about deleting the
+        # meter's entities is open.
+        self._pending: dict[str, Any] | None = None
+
     async def async_step_init(self, user_input=None):
-        """Two sections, one per device, both folded until opened: the
-        bridge's polling and Wi-Fi, the Pulse's silence, battery and radio.
+        """Three sections, all folded until opened: the bridge's polling
+        and Wi-Fi, the Pulse's silence, battery and radio, and the meter's
+        readings. Switching those off deletes their entities, so that is
+        asked about in a step of its own.
         Stored flat, as before - the sections are only how they are shown."""
         errors: dict[str, str] = {}
         options = self.config_entry.options
         if user_input is not None:
-            flat = {**user_input.get("bridge", {}), **user_input.get("pulse", {})}
-            typed = {key: int(value) for key, value in flat.items()}
+            flat = {
+                **user_input.get("bridge", {}),
+                **user_input.get("pulse", {}),
+                **user_input.get("meter", {}),
+            }
+            typed = {
+                key: value
+                if key == CONF_BATTERY_TYPE
+                else bool(value)
+                if key == CONF_LIVE
+                else int(value)
+                for key, value in flat.items()
+            }
             if thresholds_in_order(typed):
+                if options.get(CONF_LIVE) and not typed.get(CONF_LIVE):
+                    self._pending = typed
+                    return await self.async_step_live_off()
                 return self.async_create_entry(title="", data=typed)
             errors["base"] = "threshold_order"
             options = {**options, **typed}
@@ -416,6 +470,18 @@ class TibberBridgeOptionsFlow(OptionsFlow):
                     default=options.get(CONF_OFFLINE_AFTER, DEFAULT_OFFLINE_AFTER),
                 ): _seconds(MIN_OFFLINE_AFTER, MAX_OFFLINE_AFTER),
                 vol.Required(
+                    CONF_BATTERY_TYPE,
+                    default=options.get(CONF_BATTERY_TYPE, DEFAULT_BATTERY_TYPE),
+                ): selector(
+                    {
+                        "select": {
+                            "options": list(BATTERY_CURVES),
+                            "translation_key": CONF_BATTERY_TYPE,
+                            "mode": "dropdown",
+                        }
+                    }
+                ),
+                vol.Required(
                     CONF_BATTERY_WARN,
                     default=options.get(CONF_BATTERY_WARN, DEFAULT_BATTERY_WARN),
                 ): _percent(MIN_BATTERY_WARN, MAX_BATTERY_WARN),
@@ -427,12 +493,42 @@ class TibberBridgeOptionsFlow(OptionsFlow):
                 **dbm("radio_critical"),
             }
         )
+        meter = vol.Schema(
+            {
+                vol.Required(CONF_LIVE, default=bool(options.get(CONF_LIVE, False))): bool,
+                vol.Required(
+                    CONF_LIVE_INTERVAL,
+                    default=options.get(CONF_LIVE_INTERVAL, DEFAULT_LIVE_INTERVAL),
+                ): _seconds(MIN_LIVE_INTERVAL, MAX_LIVE_INTERVAL),
+            }
+        )
         schema = vol.Schema(
             {
                 # Folded until opened - and open when the form comes back
                 # with an error, which is about a field inside one of them.
                 vol.Required("bridge"): section(bridge, {"collapsed": not errors}),
                 vol.Required("pulse"): section(pulse, {"collapsed": not errors}),
+                vol.Required("meter"): section(meter, {"collapsed": not errors}),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
+
+    async def async_step_live_off(self, user_input=None):
+        """The meter's readings are being switched off: their entities go,
+        and with them their history. Only on a tick; closing the dialog
+        leaves everything as it was."""
+        assert self._pending is not None
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if user_input.get("confirm"):
+                await async_remove_live_entities(self.hass, self.config_entry)
+                return self.async_create_entry(title="", data=self._pending)
+            errors["base"] = "confirm_required"
+        return self.async_show_form(
+            step_id="live_off",
+            data_schema=vol.Schema({vol.Required("confirm", default=False): bool}),
+            errors=errors,
+            description_placeholders={
+                "count": str(len(live_entity_ids(self.hass, self.config_entry)))
+            },
+        )

@@ -47,6 +47,10 @@ Formatet Sträcka i varje tillstånd hos [Status-sensorn](../entities/), där br
 
 `radio_weak` - Radiosignalen ligger under sin gräns för svag. `radio_critical`, `wifi_weak` och `wifi_critical` ser likadana ut på sin länk, de kritiska i problemfärgen.
 
+## live_channel_down
+
+`live_channel_down` - Mätarvärdena är påslagna, men Bridgens livekanal ger ingenting. Brickan säger det i varningsfärgen.
+
 ## updating
 
 ![Kortet i tillståndet updating](/tibberbridge/docs/tibberbridge-updating.gif)

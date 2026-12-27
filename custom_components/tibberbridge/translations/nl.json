@@ -4,49 +4,66 @@
     "step": {
       "user": {
         "title": "Tibber Bridge verbinden",
-        "description": "De webserver van de bridge moet ingeschakeld zijn: zet in de access-pointmodus van de bridge onder Params `webserver_force_enable` aan en sla de params op in het flashgeheugen. Het wachtwoord is het wachtwoord dat op de bridge is gedrukt.",
+        "description": "Log in met een API-token van de webpagina van de bridge (API tokens, firmware 2064 en later), of met het wachtwoord dat op de bridge is gedrukt. Voor het wachtwoord moet de webserver van de bridge ingeschakeld zijn: zet in de access-pointmodus van de bridge onder Params `webserver_force_enable` aan en sla de params op in het flashgeheugen.",
         "data": {
           "host": "Host of IP-adres",
+          "token": "API-token",
           "username": "Gebruikersnaam",
-          "password": "Wachtwoord"
+          "password": "Wachtwoord",
+          "live": "Meterwaarden lezen"
         },
         "data_description": {
-          "host": "Ingevuld met een bridge die in het netwerk is gevonden, als die er is - wijzig het als het niet de juiste is."
+          "host": "Ingevuld met een bridge die in het netwerk is gevonden, als die er is - wijzig het als het niet de juiste is.",
+          "token": "Van de webpagina van de bridge, API tokens, met de rechten auth en stream. Vervangt gebruikersnaam en wachtwoord; stream levert de livewaarden van de meter.",
+          "live": "Vermogen, meterstanden, spanning en stroom van de meter als entiteiten, door de bridge om de paar seconden verzonden. Later te wijzigen in de opties."
         }
       },
       "reauth_confirm": {
         "title": "De bridge heeft de inloggegevens geweigerd",
-        "description": "Voer de inloggegevens van de webserver voor {host} opnieuw in.",
+        "description": "Voer opnieuw een API-token of de inloggegevens van de webserver voor {host} in.",
         "data": {
+          "token": "API-token",
           "username": "Gebruikersnaam",
           "password": "Wachtwoord"
+        },
+        "data_description": {
+          "token": "Van de webpagina van de bridge, API tokens, met de rechten auth en stream. Vervangt gebruikersnaam en wachtwoord; stream levert de livewaarden van de meter."
         }
       },
       "zeroconf_confirm": {
         "title": "Tibber Bridge gevonden",
-        "description": "Op {host} heeft een Tibber Bridge gereageerd. Voer de inloggegevens van de webserver in om hem in te stellen. Het wachtwoord is het wachtwoord dat op de bridge is gedrukt.",
+        "description": "Op {host} heeft een Tibber Bridge gereageerd. Voer een API-token van zijn webpagina of de inloggegevens van zijn webserver in om hem in te stellen. Het wachtwoord is het wachtwoord dat op de bridge is gedrukt.",
         "data": {
+          "token": "API-token",
           "username": "Gebruikersnaam",
-          "password": "Wachtwoord"
+          "password": "Wachtwoord",
+          "live": "Meterwaarden lezen"
+        },
+        "data_description": {
+          "token": "Van de webpagina van de bridge, API tokens, met de rechten auth en stream. Vervangt gebruikersnaam en wachtwoord; stream levert de livewaarden van de meter.",
+          "live": "Vermogen, meterstanden, spanning en stroom van de meter als entiteiten, door de bridge om de paar seconden verzonden. Later te wijzigen in de opties."
         }
       },
       "reconfigure": {
         "title": "Verbinding met de bridge wijzigen",
-        "description": "Het adres van de bridge en de inloggegevens van de webserver. Een bridge die vanzelf een ander adres heeft gekregen, wordt meestal automatisch teruggevonden.",
+        "description": "Het adres van de bridge en het inloggen. Een bridge die vanzelf een ander adres heeft gekregen, wordt meestal automatisch teruggevonden.",
         "data": {
           "host": "Host of IP-adres",
+          "token": "API-token",
           "username": "Gebruikersnaam",
           "password": "Wachtwoord"
         },
         "data_description": {
           "host": "Het adres waarop de bridge in je netwerk reageert.",
+          "token": "Van de webpagina van de bridge, API tokens, met de rechten auth en stream. Vervangt gebruikersnaam en wachtwoord; maak het veld leeg om daarmee in te loggen.",
           "password": "Het wachtwoord dat op de bridge is gedrukt. Het oog toont het."
         }
       }
     },
     "error": {
-      "cannot_connect": "De bridge reageerde niet. Is de webserver ingeschakeld en klopt het adres?",
-      "invalid_auth": "De bridge heeft de gebruikersnaam of het wachtwoord geweigerd.",
+      "cannot_connect": "De bridge reageerde niet. Klopt het adres - en is, bij inloggen met het wachtwoord, de webserver ingeschakeld?",
+      "invalid_auth": "De bridge heeft het token of de gebruikersnaam en het wachtwoord geweigerd.",
+      "credentials_missing": "Voer een API-token of het wachtwoord in.",
       "unknown": "De bridge gaf een onverwacht antwoord. Zie het logboek."
     },
     "abort": {
@@ -71,7 +88,7 @@
               "wifi_critical": "Wifi kritiek onder"
             },
             "data_description": {
-              "scan_interval": "Hoe vaak de bridge wordt opgevraagd. De Pulse meldt zijn batterij en temperatuur hooguit elke vijf minuten, vaak minder vaak; de verbinding en de status van de bridge zijn live.",
+              "scan_interval": "Hoe vaak de bridge wordt bevraagd. De Pulse meldt zijn batterij en temperatuur hooguit elke vijf minuten, vaak minder vaak; de verbinding en de status van de bridge zijn live.",
               "wifi_weak": "Hieronder meldt de Status-sensor Wifi zwak en toont de kaart de wifi van de bridge in de waarschuwingskleur. Dezelfde instelling als de getalentiteit op de bridge.",
               "wifi_critical": "Hieronder meldt de Status-sensor Wifi kritiek en toont de kaart de wifi van de bridge in de probleemkleur. Dezelfde instelling als de getalentiteit op de bridge."
             }
@@ -81,6 +98,7 @@
             "description": "Elke Pulse die aan de bridge is gekoppeld: wanneer hij als niet verbonden geldt, zijn batterij en zijn radioverbinding.",
             "data": {
               "offline_after": "Geldt als niet verbonden na",
+              "battery_type": "Batterijtype",
               "battery_warn": "Batterij laag onder",
               "battery_critical": "Batterij kritiek onder",
               "radio_weak": "Radiosignaal zwak onder",
@@ -88,17 +106,48 @@
             },
             "data_description": {
               "offline_after": "Een Pulse die zo lang geen pakket heeft geleverd, wordt als niet verbonden getoond. Dezelfde instelling als de getalentiteit op elke Pulse.",
+              "battery_type": "Het soort cellen in de Pulse. De lading wordt geschat uit de spanning; is een type gekozen, dan geldt de eigen curve daarvan. Eén instelling voor elke Pulse van deze bridge.",
               "battery_warn": "De Status-sensor meldt Batterij laag zolang een Pulse op batterijen hieronder zit. Dezelfde instelling als de getalentiteit op elke Pulse.",
               "battery_critical": "De Status-sensor meldt Batterij kritiek zolang een Pulse op batterijen hieronder zit. Dezelfde instelling als de getalentiteit op elke Pulse.",
               "radio_weak": "Hieronder meldt de Status-sensor Radiosignaal zwak en toont de kaart de radioverbinding van een Pulse in de waarschuwingskleur. De 868 MHz-verbinding reikt bij dezelfde waarde veel verder dan wifi. Dezelfde instelling als de getalentiteit op elke Pulse.",
               "radio_critical": "Hieronder meldt de Status-sensor Radiosignaal kritiek en toont de kaart de radioverbinding van een Pulse in de probleemkleur. Dezelfde instelling als de getalentiteit op elke Pulse."
             }
+          },
+          "meter": {
+            "name": "Meter",
+            "description": "De waarden van de meter zelf, die de bridge om de paar seconden verzendt. Standaard uit.",
+            "data": {
+              "live": "Meterwaarden lezen",
+              "live_interval": "Meterwaarden hooguit schrijven elke"
+            },
+            "data_description": {
+              "live": "Indien ingeschakeld worden het vermogen, de meterstanden, de spanning en de stroom van de meter entiteiten. Uitschakelen verwijdert die entiteiten met hun geschiedenis, na een bevestiging.",
+              "live_interval": "Elke entiteit schrijft hooguit zo vaak een nieuwe waarde. 0 schrijft elke uitlezing, ongeveer elke drie seconden."
+            }
           }
+        }
+      },
+      "live_off": {
+        "title": "Meterwaarden uitschakelen",
+        "description": "Hiermee worden de {count} meterentiteiten van deze bridge verwijderd, met hun volledige geschiedenis en langetermijnstatistieken. Dit kan niet ongedaan worden gemaakt. Sluit het venster om alles te houden zoals het is.",
+        "data": {
+          "confirm": "De entiteiten en hun geschiedenis verwijderen"
         }
       }
     },
     "error": {
-      "threshold_order": "Een drempel voor zwak of laag moet boven de kritieke liggen."
+      "threshold_order": "Een drempel voor zwak of laag moet boven de kritieke liggen.",
+      "confirm_required": "Vink het vakje aan om te verwijderen, of sluit het venster om de meterwaarden te behouden."
+    }
+  },
+  "selector": {
+    "battery_type": {
+      "options": {
+        "unset": "Niet ingesteld (rechte lijn, 2,5 tot 3,5 V)",
+        "lithium": "Lithium (AA)",
+        "alkaline": "Alkaline (AA)",
+        "nimh": "NiMH oplaadbaar (AA)"
+      }
     }
   },
   "entity": {
@@ -134,6 +183,7 @@
           "battery_critical": "Batterij kritiek",
           "wifi_critical": "Wifi kritiek",
           "radio_critical": "Radiosignaal kritiek",
+          "live_channel_down": "Livekanaal onderbroken",
           "battery_low": "Batterij laag",
           "wifi_weak": "Wifi zwak",
           "radio_weak": "Radiosignaal zwak",
@@ -161,7 +211,32 @@
       "battery": { "name": "Batterij" },
       "battery_voltage": { "name": "Batterijspanning" },
       "temperature": { "name": "Temperatuur" },
-      "signal": { "name": "Radiosignaal" }
+      "signal": { "name": "Radiosignaal" },
+      "power_l1": { "name": "Vermogen L1" },
+      "power_l2": { "name": "Vermogen L2" },
+      "power_l3": { "name": "Vermogen L3" },
+      "last_meter_consumption": { "name": "Laatste meterstand verbruik" },
+      "last_meter_consumption_t1": { "name": "Laatste meterstand verbruik tarief 1" },
+      "last_meter_consumption_t2": { "name": "Laatste meterstand verbruik tarief 2" },
+      "last_meter_consumption_t3": { "name": "Laatste meterstand verbruik tarief 3" },
+      "last_meter_consumption_t4": { "name": "Laatste meterstand verbruik tarief 4" },
+      "last_meter_production": { "name": "Laatste meterstand opwekking" },
+      "last_meter_production_t1": { "name": "Laatste meterstand opwekking tarief 1" },
+      "last_meter_production_t2": { "name": "Laatste meterstand opwekking tarief 2" },
+      "last_meter_production_t3": { "name": "Laatste meterstand opwekking tarief 3" },
+      "last_meter_production_t4": { "name": "Laatste meterstand opwekking tarief 4" },
+      "voltage_phase1": { "name": "Spanning fase 1" },
+      "voltage_phase2": { "name": "Spanning fase 2" },
+      "voltage_phase3": { "name": "Spanning fase 3" },
+      "current_l1": { "name": "Stroom L1" },
+      "current_l2": { "name": "Stroom L2" },
+      "current_l3": { "name": "Stroom L3" },
+      "frequency": { "name": "Frequentie" },
+      "phase_angle_voltage_l2": { "name": "Fasehoek spanning L2 t.o.v. L1" },
+      "phase_angle_voltage_l3": { "name": "Fasehoek spanning L3 t.o.v. L1" },
+      "phase_angle_current_l1": { "name": "Fasehoek stroom t.o.v. spanning L1" },
+      "phase_angle_current_l2": { "name": "Fasehoek stroom t.o.v. spanning L2" },
+      "phase_angle_current_l3": { "name": "Fasehoek stroom t.o.v. spanning L3" }
     }
   },
   "exceptions": {

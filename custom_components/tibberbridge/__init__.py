@@ -1,5 +1,6 @@
 """Tibber Bridge: the bridge's own status and the Pulse's battery,
-read from the bridge's local web server - and a dashboard card for them."""
+read from the bridge's local web server, the meter's readings from its live
+channel - and a dashboard card for them."""
 
 from __future__ import annotations
 
@@ -78,6 +79,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # For the cards already open: their subscription moves to this coordinator.
     async_dispatcher_send(hass, SIGNAL_ENTRY_LOADED, entry.entry_id, coordinator)
+    # Ends with the entry: it is one of its background tasks.
+    if coordinator.live_enabled:
+        coordinator.live.start()
     return True
 
 
@@ -87,6 +91,10 @@ async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> Non
     the others afresh - so a threshold changed on a card shows at once."""
     coordinator: TibberBridgeCoordinator | None = hass.data.get(DOMAIN, {}).get(entry.entry_id)
     if coordinator is None:
+        await hass.config_entries.async_reload(entry.entry_id)
+        return
+    # The live channel is opened or closed with the entry.
+    if coordinator.live_enabled != coordinator.live.started:
         await hass.config_entries.async_reload(entry.entry_id)
         return
     interval = timedelta(seconds=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))

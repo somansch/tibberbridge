@@ -36,7 +36,7 @@ blueprint:
 
     - `{{ bridge }}` - the bridge's name
     - `{{ status }}` - what the Status sensor says, in your language: "Battery low", "Bridge not answering", "All fine"
-    - `{{ status_key }}` - the same as a key: `ok`, `bridge_offline`, `auth_failed`, `cloud_offline`, `pulse_disconnected`, `no_meter_data`, `battery_critical`, `wifi_critical`, `radio_critical`, `battery_low`, `wifi_weak`, `radio_weak`, `updating`
+    - `{{ status_key }}` - the same as a key: `ok`, `bridge_offline`, `auth_failed`, `cloud_offline`, `pulse_disconnected`, `no_meter_data`, `battery_critical`, `wifi_critical`, `radio_critical`, `live_channel_down`, `battery_low`, `wifi_weak`, `radio_weak`, `updating`
     - `{{ was_key }}` - the key of the state before this one; in a "fine again" message, the problem that is over
     - `{{ level }}` - `ok`, `warn` or `bad`
     - `{{ pulse }}` - the Pulse it is about, where it is about one: "Tibber Pulse IR 1"
@@ -189,6 +189,8 @@ blueprint:
                   value: wifi_critical
                 - label: Radio signal critical
                   value: radio_critical
+                - label: Live channel interrupted
+                  value: live_channel_down
                 - label: Battery low
                   value: battery_low
                 - label: Wi-Fi weak

@@ -21,7 +21,7 @@
     "title_before": "Din Tibber Bridge och Pulse, ",
     "title_em": "under uppsikt",
     "title_after": " från ditt eget nätverk.",
-    "lede": "Om Bridgen är online och har kontakt med Tibber, hur dess Wi-Fi och radiolänken mår och hur fulla batterierna i Pulse är – avläst från Bridgen själv, med ett kort som visar alltihop.",
+    "lede": "Om Bridgen är online och har kontakt med Tibber, hur dess Wi-Fi och radiolänken mår, hur fulla batterierna i Pulse är och, om du vill, vad mätaren visar med några sekunders mellanrum – avläst från Bridgen själv, med ett kort som visar alltihop.",
     "marketplace": "Öppna i Marketplace",
     "reasons": [
       [
@@ -30,9 +30,14 @@
         "Batterispänningen i Pulse och en uppskattad laddning är sensorer, med en varningsgräns och en kritisk gräns som du själv bestämmer. Kortet ritar batteriets förlopp sedan du senast bytte dem."
       ],
       [
+        "W · kWh",
+        "Läs av mätaren direkt",
+        "Mätarens effekt, mätarställningar, spänningar och strömmar blir entiteter, skickade från Bridgen med några sekunders mellanrum – inte via Tibbers moln. Slås på när du vill ha det."
+      ],
+      [
         "1 sensor",
         "Få veta direkt när något går sönder",
-        "En enda Status-sensor säger vad som är fel: Bridgen svarar inte, ingen anslutning till Tibber, en Pulse som Bridgen inte längre hör, eller en som inte läser något från mätaren."
+        "En enda Status-sensor säger vad som är fel – Bridgen svarar inte, ingen anslutning till Tibber, en Pulse som är tyst eller inte läser något från mätaren. Den medföljande blueprinten Status Alerts gör det till en pushnotis eller ett uppläst meddelande, utan YAML."
       ],
       [
         "dBm",
@@ -42,12 +47,7 @@
       [
         "LAN",
         "Ingenting lämnar huset",
-        "Allt kommer från Bridgens egen webbserver i ditt nätverk. Inget molnkonto och ingen token behövs."
-      ],
-      [
-        "0 YAML",
-        "Aviseringar från en blueprint",
-        "Den medföljande blueprinten Status Alerts gör Status-sensorn till en pushnotis, ett uppläst meddelande eller vad du nu redan använder."
+        "Allt kommer från Bridgen själv, i ditt nätverk. Inget molnkonto behövs."
       ],
       [
         "3 format",
@@ -97,7 +97,7 @@
       "Bridgen hör ingenting från Pulse."
     ],
     "no_meter_data": [
-      "Ingen data från mätaren",
+      "Inga data från mätaren",
       "Pulse är ansluten men läser ingenting från mätaren."
     ],
     "updating": [
@@ -110,8 +110,8 @@
     "title": "Fyra steg till kortet.",
     "steps": [
       [
-        "Slå på Bridgens webbserver",
-        "En gång, i Bridgens eget åtkomstpunktsläge. Den förblir påslagen."
+        "Skapa en API-token",
+        "På Bridgens webbsida, från firmware 2064. Eller slå på Bridgens webbserver en gång och logga in med lösenordet."
       ],
       [
         "Installera integrationen",
@@ -119,7 +119,7 @@
       ],
       [
         "Lägg till integrationen",
-        "{settings} → {devices_services}: Home Assistant hittar Bridgen av sig själv. Ange användarnamnet admin och lösenordet som är tryckt på Bridgen."
+        "{settings} → {devices_services}: Home Assistant hittar Bridgen av sig själv. Logga in med en API-token från Bridgen, eller med användarnamnet admin och lösenordet som är tryckt på Bridgen."
       ],
       [
         "Lägg kortet på en dashboard",
@@ -130,7 +130,7 @@
   },
   "foot": {
     "unofficial": "Inofficiell.",
-    "disclaimer": "Inte knuten till Tibber och varken godkänd eller supportad av Tibber. ”Tibber” och dess logotyp är varumärken som tillhör Tibber AS.",
+    "disclaimer": "Inte knuten till Tibber och varken godkänd av eller med stöd från Tibber. ”Tibber” och dess logotyp är varumärken som tillhör Tibber AS.",
     "simulated": "Bridgen och Pulse på den här sidan är simulerade. Inga data lämnar din webbläsare.",
     "more": "Fler integrationer:",
     "more_text": "Ta en titt på {hub} för att utforska mina andra integrationer.",

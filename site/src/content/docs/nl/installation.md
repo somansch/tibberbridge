@@ -3,7 +3,7 @@ title: "Installatie"
 description: "De integratie installeren via de Marketplace (HACS) of met de hand."
 ---
 
-Vereist Home Assistant **2024.12** of nieuwer, en de webserver van de bridge moet zijn [ingeschakeld](../web-server/).
+Vereist Home Assistant **2024.12** of nieuwer, en een manier om in te loggen op de bridge: een [API-token](../setup/#inloggen-met-een-api-token) van zijn webpagina, of - voor de gebruikersnaam en het wachtwoord - de [ingeschakelde](../web-server/) webserver van de bridge.
 
 ## Wat je krijgt
 

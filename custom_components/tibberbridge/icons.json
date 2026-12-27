@@ -10,6 +10,7 @@
           "pulse_disconnected": "mdi:access-point-off",
           "no_meter_data": "mdi:meter-electric-outline",
           "battery_critical": "mdi:battery-alert-variant-outline",
+          "live_channel_down": "mdi:broadcast-off",
           "battery_low": "mdi:battery-low",
           "updating": "mdi:update",
           "wifi_critical": "mdi:wifi-strength-alert-outline",
@@ -17,6 +18,51 @@
           "radio_critical": "mdi:signal-off",
           "radio_weak": "mdi:signal-cellular-1"
         }
+      },
+      "last_meter_consumption": {
+        "default": "mdi:transmission-tower-import"
+      },
+      "last_meter_consumption_t1": {
+        "default": "mdi:transmission-tower-import"
+      },
+      "last_meter_consumption_t2": {
+        "default": "mdi:transmission-tower-import"
+      },
+      "last_meter_production": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "last_meter_production_t1": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "last_meter_production_t2": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "last_meter_consumption_t3": {
+        "default": "mdi:transmission-tower-import"
+      },
+      "last_meter_consumption_t4": {
+        "default": "mdi:transmission-tower-import"
+      },
+      "last_meter_production_t3": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "last_meter_production_t4": {
+        "default": "mdi:transmission-tower-export"
+      },
+      "phase_angle_voltage_l2": {
+        "default": "mdi:sine-wave"
+      },
+      "phase_angle_voltage_l3": {
+        "default": "mdi:sine-wave"
+      },
+      "phase_angle_current_l1": {
+        "default": "mdi:sine-wave"
+      },
+      "phase_angle_current_l2": {
+        "default": "mdi:sine-wave"
+      },
+      "phase_angle_current_l3": {
+        "default": "mdi:sine-wave"
       }
     },
     "date": {

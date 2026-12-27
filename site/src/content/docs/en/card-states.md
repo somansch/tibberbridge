@@ -47,6 +47,10 @@ The Route format in each state of the [Status sensor](../entities/), with the pi
 
 `radio_weak` - The radio signal is below its weak threshold. `radio_critical`, `wifi_weak` and `wifi_critical` look the same on their link, critical in the problem colour.
 
+## live_channel_down
+
+`live_channel_down` - The meter values are switched on, but the bridge's live channel gives nothing. The pill says so in the warning colour.
+
 ## updating
 
 ![The card in the state updating](/tibberbridge/docs/tibberbridge-updating.gif)

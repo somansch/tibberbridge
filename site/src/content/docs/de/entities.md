@@ -11,7 +11,7 @@ Die Pulses werden mit dem Eintrag gespeichert, sodass jede Entität da ist, wenn
 
 | Entität | Was sie ist |
 |---|---|
-| Status | Was die Status-Pille der Karte sagt, als Entität: `ok`, solange alles in Ordnung ist, sonst das Erste, was nicht stimmt - `bridge_offline`, `auth_failed` (die Bridge antwortet und lehnt Benutzername oder Passwort ab; Home Assistant fragt erneut danach), `cloud_offline`, `pulse_disconnected`, `no_meter_data` (ein verbundener Pulse, dessen letzter Bericht keine gültige Lesung vom Zähler gezählt hat - der Lesekopf sitzt nicht auf der optischen Schnittstelle des Zählers, oder der Pulse sucht sie noch), dann alles, was kritisch ist (`battery_critical`, `wifi_critical`, `radio_critical`), vor allem, was nur schwach ist (`battery_low`, `wifi_weak`, `radio_weak`), und zuletzt `updating`. `level` lautet `ok`, `warn` oder `bad`; `pulse`, `battery` und `signal` nennen den Pulse, seinen Ladestand und das Signal in dBm, wenn es um einen geht. `problem_since` ist der Zeitpunkt, an dem der Status `ok` verlassen hat, und `episode` listet die Zustände auf, die er seitdem durchlaufen hat - oder, zurück auf `ok`, die des letzten Problems -, jeden mit `start` und `end`; `levels` nennt, was gerade schwach (`warn`) oder kritisch (`bad`) ist, je Verbindung und je Batterie. Bleibt verfügbar, während die Bridge nicht antwortet. Siehe [Eigene Automationen](../automations/). |
+| Status | Was die Status-Pille der Karte sagt, als Entität: `ok`, solange alles in Ordnung ist, sonst das Erste, was nicht stimmt - `bridge_offline`, `auth_failed` (die Bridge antwortet und lehnt den Token oder Benutzername oder Passwort ab; Home Assistant fragt erneut nach der Anmeldung), `cloud_offline`, `pulse_disconnected`, `no_meter_data` (ein verbundener Pulse, dessen letzter Bericht keinen gültigen Messwert vom Zähler gezählt hat - der Lesekopf sitzt nicht auf der optischen Schnittstelle des Zählers, oder der Pulse sucht sie noch), dann alles, was kritisch ist (`battery_critical`, `wifi_critical`, `radio_critical`), dann `live_channel_down` (die [Zählerwerte](#der-zähler) sind eingeschaltet und der Live-Kanal liefert nichts: Die Bridge lehnt ihn ab, oder er hat Messwerte geliefert und ist verstummt), noch vor dem, was nur schwach ist (`battery_low`, `wifi_weak`, `radio_weak`), und zuletzt `updating`. `level` lautet `ok`, `warn` oder `bad`; `pulse`, `battery` und `signal` nennen den Pulse, seinen Ladestand und das Signal in dBm, wenn es um einen geht. `problem_since` ist der Zeitpunkt, an dem der Status `ok` verlassen hat, und `episode` listet die Zustände auf, die er seitdem durchlaufen hat - oder, zurück auf `ok`, die des letzten Problems -, jeden mit `start` und `end`; `levels` nennt, was gerade schwach (`warn`) oder kritisch (`bad`) ist, je Verbindung und je Batterie. Bleibt verfügbar, während die Bridge nicht antwortet. Siehe [Eigene Automationen](../automations/). |
 | Online | An, solange die Bridge antwortet - auch wenn sie antwortet, indem sie die Zugangsdaten ablehnt, was dann Status sagt. Bleibt verfügbar, wenn sie nicht antwortet. Die Adresse, unter der sie gefragt wird, ist das Attribut `host`. |
 | Cloud-Verbindung | Die MQTT-Verbindung der Bridge zu Tibber, über die die Messwerte die App und die offizielle Integration erreichen. Der `pairing_status` der Bridge ist ein Attribut. |
 | Firmware | Aktuell, oder ein Update wird installiert. Die installierten ESP- und EFR-Versionen sind Attribute. |
@@ -23,7 +23,7 @@ Die Pulses werden mit dem Eintrag gespeichert, sodass jede Entität da ist, wenn
 
 | Entität | Was sie ist |
 |---|---|
-| Batterie | Eine Schätzung: eine Gerade von 2,5 V (leer) bis 3,5 V (voll), Prozent = (Spannung - 2,5 V) / (3,5 V - 2,5 V) x 100, gerundet und zwischen 0 und 100 gehalten - 3,47 V ergeben 97 %, 2,9 V ergeben 40 %. Die Attribute `voltage`, `empty_at` und `full_at` enthalten, woraus sie berechnet wird. Keiner der beiden Zellentypen entlädt sich geradlinig: Die Lithiumzellen, die Tibber empfiehlt, beginnen bei etwa 3,6 V und bleiben eine Weile bei 100 %, halten ihre Spannung den größten Teil ihrer Lebensdauer und fallen gegen Ende ab; Alkalizellen sinken stetig. Nimm sie als grobe Anzeige und die Spannung als den Messwert. |
+| Batterie | Eine Schätzung, aus der Spannung abgelesen an der Kurve des [Batterietyps](../options/), der in den Optionen eingestellt ist. Ist kein Typ festgelegt, ist es eine Gerade von 2,5 V (leer) bis 3,5 V (voll): 3,47 V ergeben 97 %, 2,9 V ergeben 40 %. Lithium: 3,496 V und mehr sind 100 %, 3,40 V sind 20 %, 3,28 V sind 8 %, 3,16 V sind 0 % - diese Zellen halten ihre Spannung den größten Teil ihrer Lebensdauer und fallen am Ende binnen Wochen ab. Alkaline: eine Gerade von 3,2 V hinunter bis 2,4 V. NiMH: 2,70 V sind 100 %, 2,50 V sind 80 %, 2,35 V sind 20 %, 2,10 V sind 0 %. Zwischen zwei Punkten verläuft die Linie gerade. Die Kurven sind Schätzungen: Die für Lithium ist an die Messwerte eines einzelnen Pulse über zwei Sätze Zellen angepasst, hinter der für NiMH steht keine Messung. Die Attribute `voltage`, `battery_type`, `empty_at` und `full_at` enthalten, woraus sie berechnet wird. Nimm sie als grobe Anzeige und die Spannung als den Messwert. |
 | Batteriespannung | Der Messwert. Der Pulse IR läuft mit zwei AA-Zellen. Tibber empfiehlt Lithiumzellen: frisch etwa 3,6 V, sie halten ihre Spannung den größten Teil ihrer Lebensdauer und fallen gegen Ende ab; die Spezifikation des Pulse CT nennt 2,5 V als unterste Spannung. Der Pulse meldet sie höchstens alle fünf Minuten, oft seltener; `reported_at` sagt, wann, und `usb_power`, ob er dabei an USB lief. |
 | USB-Strom | An, solange der Pulse über USB statt aus seinen Batterien versorgt wird. |
 | Temperatur | Im Inneren des Pulse. |
@@ -35,3 +35,20 @@ Die Pulses werden mit dem Eintrag gespeichert, sodass jede Entität da ist, wenn
 | Getrennt nach, Batterie schwach unter, Batterie kritisch unter, Funksignal schwach unter, Funksignal kritisch unter | Die [Optionen](../options/) des Pulse als Konfigurations-Entitäten: dieselben Einstellungen wie im Optionsdialog, sofort übernommen. Ein Wert für die ganze Bridge: Bei mehreren Pulses zeigt und setzt die Entität jedes einzelnen denselben Wert. Die Sensoren Verbunden und Status und jede Karte richten sich nach ihnen. |
 
 Das Gerät trägt die Firmware-Version und die EUI des Pulse.
+
+## Der Zähler
+
+Ist **Zählerwerte lesen** in den [Optionen](../options/#zähler) eingeschaltet, bekommt jeder Pulse auch das, was sein Zähler sendet - alle paar Sekunden aus dem Live-Kanal der Bridge gelesen, nicht über Tibbers Cloud. Welche davon es gibt, hängt vom Zähler ab: Eine Entität wird angelegt, wenn der erste Messwert ihrer Art eintrifft. Wo die Tibber-Integration von Home Assistant denselben Messwert hat, trägt die Entität denselben Namen.
+
+| Entität | Was sie ist |
+|---|---|
+| Leistung | Die Leistung des Zählers in diesem Moment, in W. |
+| Leistung L1, L2, L3 | Die Leistung je Phase, in W. |
+| Zählerstand Verbrauch, Zählerstand Einspeisung | Die Zählerstände in kWh. Die Tarife 1 bis 4 sind eigene Entitäten. |
+| Spannung L1, L2, L3 | Die Spannung je Phase, in V. |
+| Stromstärke L1, L2, L3 | Der Strom je Phase, in A. |
+| Netzfrequenz | Die Netzfrequenz, in Hz. |
+| Phasenwinkel Spannung L2 zu L1, L3 zu L1 | Der Winkel zwischen den Spannungen, in Grad. |
+| Phasenwinkel Strom zu Spannung L1, L2, L3 | Der Winkel zwischen Strom und Spannung einer Phase, in Grad. |
+
+Ein Wert wird höchstens so oft geschrieben, wie die Optionen es sagen. Die Entitäten werden nicht verfügbar, sobald so lange kein Messwert eingetroffen ist, wie ein Pulse still sein darf, bevor er als getrennt gilt. Die Messwerte werden aus SML dekodiert; ein Zähler, der ein anderes Protokoll spricht, bekommt keine Zähler-Entitäten.

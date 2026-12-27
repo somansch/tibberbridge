@@ -47,6 +47,10 @@ Das Format Strecke in jedem Zustand des [Status-Sensors](../entities/); die Pill
 
 `radio_weak` - Das Funksignal liegt unter seiner Schwelle für schwach. `radio_critical`, `wifi_weak` und `wifi_critical` sehen an ihrer Verbindung genauso aus, kritisch in der Problemfarbe.
 
+## live_channel_down
+
+`live_channel_down` - Die Zählerwerte sind eingeschaltet, aber der Live-Kanal der Bridge liefert nichts. Die Pille sagt das in der Warnfarbe.
+
 ## updating
 
 ![Die Karte im Zustand updating](/tibberbridge/docs/tibberbridge-updating.gif)

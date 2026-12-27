@@ -21,7 +21,7 @@
     "title_before": "Deine Tibber Bridge und dein Pulse, ",
     "title_em": "im Blick",
     "title_after": " aus dem eigenen Netz.",
-    "lede": "Ob die Bridge online ist und Tibber erreicht, wie gut ihr WLAN und die Funkstrecke sind und wie voll die Batterien des Pulse sind – gelesen von der Bridge selbst, mit einer Karte, die alles zeigt.",
+    "lede": "Ob die Bridge online ist und Tibber erreicht, wie gut ihr WLAN und die Funkverbindung sind, wie voll die Batterien des Pulse sind und auf Wunsch, was der Zähler alle paar Sekunden misst – gelesen von der Bridge selbst, mit einer Karte, die alles zeigt.",
     "marketplace": "Im Marketplace öffnen",
     "reasons": [
       [
@@ -30,29 +30,29 @@
         "Die Batteriespannung des Pulse und ein geschätzter Ladestand sind Sensoren, mit eigener Warn- und kritischer Schwelle. Die Karte zeichnet den Verlauf seit dem letzten Wechsel."
       ],
       [
+        "W · kWh",
+        "Den Zähler direkt auslesen",
+        "Leistung, Zählerstände, Spannungen und Ströme des Zählers werden zu Entitäten, alle paar Sekunden von der Bridge gesendet – nicht über Tibbers Cloud. Eingeschaltet, wenn du es willst."
+      ],
+      [
         "1 Sensor",
         "Sofort erfahren, wenn etwas ausfällt",
-        "Ein Status-Sensor sagt, was nicht stimmt: Die Bridge antwortet nicht, keine Verbindung zu Tibber, ein Pulse, den die Bridge nicht mehr hört, oder einer, der nichts vom Zähler liest."
+        "Ein Status-Sensor sagt, was nicht stimmt – die Bridge antwortet nicht, keine Verbindung zu Tibber, ein Pulse, der schweigt oder nichts vom Zähler liest. Der mitgelieferte Blueprint „Status Alerts“ macht daraus eine Push-Nachricht oder eine Sprachansage, ohne YAML."
       ],
       [
         "dBm",
         "Sehen, wie gut die Verbindungen sind",
-        "Das WLAN der Bridge und die 868-MHz-Funkstrecke zum Pulse in dBm, jeweils mit Schwellen, die die Karte einfärben und in den Status-Sensor eingehen."
+        "Das WLAN der Bridge und die 868-MHz-Funkverbindung des Pulse in dBm, jeweils mit Schwellen, die die Karte einfärben und in den Status-Sensor eingehen."
       ],
       [
         "LAN",
         "Nichts verlässt das Haus",
-        "Alles kommt vom eigenen Webserver der Bridge in deinem Netz. Es braucht kein Cloud-Konto und kein Token."
-      ],
-      [
-        "0 YAML",
-        "Meldungen per Blueprint",
-        "Der mitgelieferte Blueprint „Status Alerts“ macht aus dem Status-Sensor eine Push-Nachricht, eine Sprachansage oder was du ohnehin nutzt."
+        "Alles kommt von der Bridge selbst, in deinem Netz. Es braucht kein Cloud-Konto."
       ],
       [
         "3 Formate",
         "Eine Karte, die beide Geräte zeichnet",
-        "Der Weg vom Internet über die Bridge zum Pulse, beide Geräte gezeichnet, ihre Leuchten blinken wie die echten. Eingerichtet im visuellen Editor."
+        "Der Weg vom Internet über die Bridge zum Pulse, beide Geräte gezeichnet, ihre Lichter blinken wie die echten. Eingerichtet im visuellen Editor."
       ]
     ]
   },
@@ -69,7 +69,7 @@
     "power_battery": "Batterien",
     "power_usb": "USB",
     "wifi": "WLAN der Bridge",
-    "radio": "Funkstrecke zum Pulse",
+    "radio": "Funkverbindung zum Pulse",
     "thresholds": "Die Schwellen sind die Vorgaben der Integration: Batterie schwach unter 40 % und kritisch unter 20 %, WLAN schwach unter -70 dBm und kritisch unter -80 dBm, Funk schwach unter -85 dBm und kritisch unter -90 dBm.",
     "ha_language": "Sprache von Home Assistant",
     "tip": "Klicke auf einen Teil der Karte: In Home Assistant öffnet das seine Entität.",
@@ -110,8 +110,8 @@
     "title": "Vier Schritte bis zur Karte.",
     "steps": [
       [
-        "Webserver der Bridge einschalten",
-        "Einmalig, im eigenen Access-Point-Modus der Bridge. Er bleibt an."
+        "Einen API-Token anlegen",
+        "Auf der Webseite der Bridge, ab Firmware 2064. Oder schalte einmalig den Webserver der Bridge ein und melde dich mit ihrem Passwort an."
       ],
       [
         "Integration installieren",
@@ -119,7 +119,7 @@
       ],
       [
         "Integration hinzufügen",
-        "{settings} → {devices_services}: Home Assistant findet die Bridge von selbst. Gib den Benutzernamen admin und das Passwort ein, das auf der Bridge steht."
+        "{settings} → {devices_services}: Home Assistant findet die Bridge von selbst. Melde dich mit einem API-Token von der Bridge an, oder mit dem Benutzernamen admin und dem Passwort, das auf der Bridge steht."
       ],
       [
         "Karte aufs Dashboard legen",

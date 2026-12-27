@@ -56,6 +56,7 @@
       wifiWeak: (dbm) => `Wi-Fi weak: ${dbm}`,
       radioCritical: (dbm) => `Radio signal critical: ${dbm}`,
       radioWeak: (dbm) => `Radio signal weak: ${dbm}`,
+      liveDown: "Live channel interrupted",
       updating: "Firmware update running",
       tileBridge: "Bridge",
       ledNormal: "Connected to Tibber",
@@ -377,6 +378,7 @@
       wifiWeak: (dbm) => `WLAN schwach: ${dbm}`,
       radioCritical: (dbm) => `Funksignal kritisch: ${dbm}`,
       radioWeak: (dbm) => `Funksignal schwach: ${dbm}`,
+      liveDown: "Live-Kanal unterbrochen",
       updating: "Firmware-Update läuft",
       tileBridge: "Bridge",
       ledNormal: "Mit Tibber verbunden",
@@ -476,7 +478,7 @@
       edShowRefresh: "Aktualisieren-Knopf anzeigen",
       edShowRefreshHelp: "Fragt die Bridge sofort ab, statt auf die nächste Abfrage zu warten.",
       edTapAction: "Klick-Aktion",
-      edTapActionHelp: "Was ein Tippen auf die Karte tut. Standard: Jeder Teil öffnet seine eigene Entität. Jede andere Aktion macht die ganze Karte zu einer Tippfläche; der Aktualisieren-Knopf und der Link des Tibber-Symbols zur Bridge behalten ihre eigene. Mehr Infos ohne eigene Entität nimmt den Status-Sensor.",
+      edTapActionHelp: "Was ein Tippen auf die Karte tut. Standard: Jeder Teil öffnet seine eigene Entität. Jede andere Aktion macht die ganze Karte zu einer Tippfläche; der Aktualisieren-Knopf und der Link des Tibber-Symbols zur Bridge behalten ihre eigene. Detailansicht ohne eigene Entität nimmt den Status-Sensor.",
       edOpenUi: "Tibber-Symbol öffnet die Bridge",
       edOpenUiHelp: "Ein Klick auf das Tibber-Symbol öffnet die Weboberfläche der Bridge in einem neuen Tab.",
       edBlockShow: "Blöcke",
@@ -698,6 +700,7 @@
       wifiWeak: (dbm) => `Wi-Fi svakt: ${dbm}`,
       radioCritical: (dbm) => `Radiosignal kritisk: ${dbm}`,
       radioWeak: (dbm) => `Radiosignal svakt: ${dbm}`,
+      liveDown: "Sanntidskanalen er brutt",
       updating: "Oppdaterer fastvare",
       tileBridge: "Bridge",
       ledNormal: "Koblet til Tibber",
@@ -797,7 +800,7 @@
       edShowRefresh: "Vis oppdateringsknappen",
       edShowRefreshHelp: "Spør bridgen med en gang i stedet for å vente på neste spørring.",
       edTapAction: "Trykkhandling",
-      edTapActionHelp: "Hva et trykk på kortet gjør. Standard: hver del åpner sin egen entitet. Enhver annen handling gjør hele kortet til én trykkflate; oppdateringsknappen og Tibber-symbolets lenke til bridgen beholder sine egne. Mer informasjon uten egen entitet bruker Status-sensoren.",
+      edTapActionHelp: "Hva et trykk på kortet gjør. Standard: hver del åpner sin egen entitet. Enhver annen handling gjør hele kortet til én trykkflate; oppdateringsknappen og Tibber-symbolets lenke til bridgen beholder sine egne. Mer info uten egen entitet bruker Status-sensoren.",
       edOpenUi: "Tibber-symbolet åpner bridgen",
       edOpenUiHelp: "Et klikk på Tibber-symbolet åpner bridgens egen nettside i en ny fane.",
       edBlockShow: "Blokker",
@@ -1021,6 +1024,7 @@
       wifiWeak: (dbm) => `Wi-Fi svagt: ${dbm}`,
       radioCritical: (dbm) => `Radiosignal kritisk: ${dbm}`,
       radioWeak: (dbm) => `Radiosignal svag: ${dbm}`,
+      liveDown: "Livekanalen är bruten",
       updating: "Firmware uppdateras",
       tileBridge: "Bridge",
       ledNormal: "Ansluten till Tibber",
@@ -1328,7 +1332,7 @@
       noEntry: "Er is geen Tibber Bridge-item ingesteld.",
       entryGone: "De bridge die deze kaart toont, is niet meer ingesteld. Kies er een in de instellingen van de kaart.",
       failed: (e) => `De bridge kon niet worden gelezen: ${e}`,
-      refresh: "Bridge nu opvragen",
+      refresh: "Bridge nu bevragen",
       refreshFailed: (e) => `Het opvragen is mislukt: ${e}`,
       // Short in every language: the pill and the subline share the title
       // line with the title, and a long word breaks it onto two lines.
@@ -1344,6 +1348,7 @@
       wifiWeak: (dbm) => `Wifi zwak: ${dbm}`,
       radioCritical: (dbm) => `Radiosignaal kritiek: ${dbm}`,
       radioWeak: (dbm) => `Radiosignaal zwak: ${dbm}`,
+      liveDown: "Livekanaal onderbroken",
       updating: "Firmware-update bezig",
       tileBridge: "Bridge",
       ledNormal: "Verbonden met Tibber",
@@ -1441,9 +1446,9 @@
       edShowPill: "Status tonen",
       edShowPillHelp: "Het label met de algemene toestand: Alles OK, of wat er mis is.",
       edShowRefresh: "Vernieuwknop tonen",
-      edShowRefreshHelp: "Vraagt de bridge meteen op, in plaats van op de volgende opvraging te wachten.",
+      edShowRefreshHelp: "Bevraagt de bridge meteen, in plaats van op de volgende opvraging te wachten.",
       edTapAction: "Tikactie",
-      edTapActionHelp: "Wat een tik op de kaart doet. Standaard: elk onderdeel opent zijn eigen entiteit. Elke andere actie maakt van de hele kaart één tikvlak; de vernieuwknop en de link van het Tibber-pictogram naar de bridge houden hun eigen actie. Meer info zonder eigen entiteit gebruikt de Status-sensor.",
+      edTapActionHelp: "Wat een tik op de kaart doet. Standaard: elk onderdeel opent zijn eigen entiteit. Elke andere actie maakt van de hele kaart één tikvlak; de vernieuwknop en de link van het Tibber-pictogram naar de bridge houden hun eigen actie. Meer informatie zonder eigen entiteit gebruikt de Status-sensor.",
       edOpenUi: "Tibber-pictogram opent de bridge",
       edOpenUiHelp: "Een klik op het Tibber-pictogram opent de eigen webpagina van de bridge in een nieuw tabblad.",
       edBlockShow: "Blokken",
@@ -1547,7 +1552,7 @@
       edElSymbol: "Tibber-pictogram",
       edElSymbolHelp: "Het pictogram aan het begin van de titelregel, de kleur en de grootte.",
       edElRefresh: "Vernieuwknop",
-      edElRefreshHelp: "De knop aan het eind van de titelregel die de bridge meteen opvraagt: het pictogram, de kleur en de grootte.",
+      edElRefreshHelp: "De knop aan het eind van de titelregel die de bridge meteen bevraagt: het pictogram, de kleur en de grootte.",
       edRefreshIconHelp: "Een willekeurig MDI-pictogram in zijn plaats.",
       edRefreshColorHelp: "Leeg houdt het grijs van het thema. Na een mislukte opvraging krijgt de knop de probleemkleur, wat hier ook is ingesteld.",
       edElCaption: "Extra cijfers",
@@ -1670,7 +1675,7 @@
   // and the editor's status texts take them.
   const PILL_STATES = [
     "ok", "bridge_offline", "auth_failed", "cloud_offline", "pulse_disconnected", "no_meter_data", "battery_critical", "battery_low",
-    "wifi_critical", "wifi_weak", "radio_critical", "radio_weak", "updating",
+    "wifi_critical", "wifi_weak", "radio_critical", "radio_weak", "live_channel_down", "updating",
   ];
 
   // The card's own text for a state, with the figures put in - the pill's
@@ -1691,6 +1696,7 @@
       case "wifi_weak": return str.wifiWeak(value);
       case "radio_critical": return str.radioCritical(value);
       case "radio_weak": return str.radioWeak(value);
+      case "live_channel_down": return str.liveDown;
       case "updating": return str.updating;
       default: return "";
     }
@@ -2804,6 +2810,8 @@
         case "wifi_weak":
         case "radio_weak":
           return this._pillFor(str, level || (status.state.endsWith("_weak") ? "warn" : "bad"), status.state, { value: dbm(this._hass, status.signal) });
+        case "live_channel_down":
+          return this._pillFor(str, level || "warn", "live_channel_down");
         case "updating":
           return this._pillFor(str, level || "warn", "updating");
         default:
@@ -3313,7 +3321,7 @@
       if (!data.ok || bridge.online === false) return "unknown";
       if (node.paired === false) return "pairing";
       if (!this._nodeConnected(node)) {
-        if (isNumber(node.battery_voltage) && node.battery_voltage <= BATTERY_EMPTY + 0.05) return "dark";
+        if (isNumber(node.battery_voltage) && node.battery_voltage <= (isNumber(data.battery_empty) ? data.battery_empty : BATTERY_EMPTY) + 0.05) return "dark";
         return "no_bridge";
       }
       if (isNumber(node.valid_readings) && node.valid_readings === 0) {

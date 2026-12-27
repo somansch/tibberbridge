@@ -1,8 +1,10 @@
 """The Tibber Bridge's local web server.
 
 Tibber ships the bridge with a web server that is off unless the user
-switches it on (parameter webserver_force_enable). Behind Basic-Auth it
-serves JSON about the bridge itself and about every Pulse paired to it.
+switches it on (parameter webserver_force_enable). Behind a sign-in - the web
+server's password, or since firmware 2064 an API token made on the bridge's
+"API tokens" page - it serves JSON about the bridge itself and about every
+Pulse paired to it.
 The paths below are those of the 2025/2026 firmware; older firmware had
 /nodes/<id>/metrics and friends, which this firmware no longer answers.
 """
@@ -51,21 +53,41 @@ class TibberBridgeClient:
     """Reads the bridge's JSON endpoints."""
 
     def __init__(
-        self, session: aiohttp.ClientSession, host: str, username: str, password: str
+        self,
+        session: aiohttp.ClientSession,
+        host: str,
+        username: str = "",
+        password: str = "",
+        token: str | None = None,
     ) -> None:
         self._session = session
         self.host = normalize_host(host)
-        self._auth = aiohttp.BasicAuth(username, password)
+        self.token = (token or "").strip() or None
+        self._auth = None if self.token else aiohttp.BasicAuth(username, password)
 
     @property
     def base_url(self) -> str:
         return f"http://{self.host}"
 
+    @property
+    def live_url(self) -> str:
+        """The live channel, limited to the telegrams as the meter sends
+        them: the decoded kind needs a module the bridge does not have."""
+        return f"ws://{self.host}/ws?kind=raw"
+
+    @property
+    def request_auth(self) -> dict[str, Any]:
+        """The sign-in as the arguments of a request: the token as a
+        header, else the username and password."""
+        if self.token:
+            return {"headers": {"Authorization": f"Bearer {self.token}"}}
+        return {"auth": self._auth}
+
     async def _get_json(self, path: str) -> Any:
         url = f"{self.base_url}{path}"
         try:
             async with asyncio.timeout(REQUEST_TIMEOUT):
-                async with self._session.get(url, auth=self._auth) as response:
+                async with self._session.get(url, **self.request_auth) as response:
                     if response.status == 401:
                         raise TibberBridgeAuthError("credentials refused")
                     if response.status != 200:

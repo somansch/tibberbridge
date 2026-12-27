@@ -4,49 +4,66 @@
     "step": {
       "user": {
         "title": "Anslut Tibber Bridge",
-        "description": "Bridgens webbserver måste vara påslagen: i Bridgens åtkomstpunktsläge, under Params, sätt `webserver_force_enable` och spara parametrarna i flashminnet. Lösenordet är det som är tryckt på Bridgen.",
+        "description": "Logga in med en API-token från Bridgens webbsida (API tokens, firmware 2064 och senare) eller med lösenordet som är tryckt på Bridgen. För lösenordet måste Bridgens webbserver vara påslagen: i Bridgens åtkomstpunktsläge, under Params, sätt `webserver_force_enable` och spara parametrarna i flashminnet.",
         "data": {
           "host": "Värd eller IP-adress",
+          "token": "API-token",
           "username": "Användarnamn",
-          "password": "Lösenord"
+          "password": "Lösenord",
+          "live": "Läs mätarvärden"
         },
         "data_description": {
-          "host": "Ifyllt med en Bridge som hittades i nätverket, om det finns någon - ändra den om det inte är rätt."
+          "host": "Ifyllt med en Bridge som hittades i nätverket, om det finns någon - ändra adressen om den inte stämmer.",
+          "token": "Från Bridgens webbsida, API tokens, med behörigheterna auth och stream. Ersätter användarnamn och lösenord; stream ger mätarens livevärden.",
+          "live": "Mätarens effekt, mätarställningar, spänning och ström som entiteter, skickade av Bridgen med några sekunders mellanrum. Kan ändras senare i alternativen."
         }
       },
       "reauth_confirm": {
         "title": "Bridgen avvisade inloggningsuppgifterna",
-        "description": "Ange webbserverns inloggningsuppgifter för {host} igen.",
+        "description": "Ange en API-token eller webbserverns inloggningsuppgifter för {host} igen.",
         "data": {
+          "token": "API-token",
           "username": "Användarnamn",
           "password": "Lösenord"
+        },
+        "data_description": {
+          "token": "Från Bridgens webbsida, API tokens, med behörigheterna auth och stream. Ersätter användarnamn och lösenord; stream ger mätarens livevärden."
         }
       },
       "zeroconf_confirm": {
         "title": "Tibber Bridge hittad",
-        "description": "En Tibber Bridge svarade på {host}. Ange webbserverns inloggningsuppgifter för att konfigurera den. Lösenordet är det som är tryckt på Bridgen.",
+        "description": "En Tibber Bridge svarade på {host}. Ange en API-token från dess webbsida eller webbserverns inloggningsuppgifter för att konfigurera den. Lösenordet är det som är tryckt på Bridgen.",
         "data": {
+          "token": "API-token",
           "username": "Användarnamn",
-          "password": "Lösenord"
+          "password": "Lösenord",
+          "live": "Läs mätarvärden"
+        },
+        "data_description": {
+          "token": "Från Bridgens webbsida, API tokens, med behörigheterna auth och stream. Ersätter användarnamn och lösenord; stream ger mätarens livevärden.",
+          "live": "Mätarens effekt, mätarställningar, spänning och ström som entiteter, skickade av Bridgen med några sekunders mellanrum. Kan ändras senare i alternativen."
         }
       },
       "reconfigure": {
         "title": "Ändra anslutningen till Bridgen",
-        "description": "Bridgens adress och webbserverns inloggningsuppgifter. En Bridge som har fått en annan adress av sig själv hittas oftast igen automatiskt.",
+        "description": "Bridgens adress och inloggningen. En Bridge som har fått en annan adress av sig själv hittas oftast igen automatiskt.",
         "data": {
           "host": "Värd eller IP-adress",
+          "token": "API-token",
           "username": "Användarnamn",
           "password": "Lösenord"
         },
         "data_description": {
           "host": "Adressen som Bridgen svarar på i ditt nätverk.",
+          "token": "Från Bridgens webbsida, API tokens, med behörigheterna auth och stream. Ersätter användarnamn och lösenord; töm fältet för att logga in med dem.",
           "password": "Lösenordet som är tryckt på Bridgen. Ögat visar det."
         }
       }
     },
     "error": {
-      "cannot_connect": "Bridgen svarade inte. Är dess webbserver påslagen, och stämmer adressen?",
-      "invalid_auth": "Bridgen avvisade användarnamnet eller lösenordet.",
+      "cannot_connect": "Bridgen svarade inte. Stämmer adressen - och, vid inloggning med lösenordet, är dess webbserver påslagen?",
+      "invalid_auth": "Bridgen avvisade token eller användarnamnet och lösenordet.",
+      "credentials_missing": "Ange en API-token eller lösenordet.",
       "unknown": "Bridgen svarade med något oväntat. Se loggen."
     },
     "abort": {
@@ -71,7 +88,7 @@
               "wifi_critical": "Wi-Fi kritiskt under"
             },
             "data_description": {
-              "scan_interval": "Hur ofta Bridgen tillfrågas. Pulse rapporterar sitt batteri och sin temperatur högst var femte minut, ofta mer sällan; länken och Bridgens status är live.",
+              "scan_interval": "Hur ofta Bridgen frågas av. Pulse rapporterar sitt batteri och sin temperatur högst var femte minut, ofta mer sällan; länken och Bridgens status är live.",
               "wifi_weak": "Under detta visar Status-sensorn Wi-Fi svagt och kortet visar Bridgens Wi-Fi i varningsfärgen. Samma inställning som nummerentiteten på Bridgen.",
               "wifi_critical": "Under detta visar Status-sensorn Wi-Fi kritiskt och kortet visar Bridgens Wi-Fi i problemfärgen. Samma inställning som nummerentiteten på Bridgen."
             }
@@ -81,6 +98,7 @@
             "description": "Varje Pulse som är ihopparad med Bridgen: när den räknas som frånkopplad, dess batteri och dess radiolänk.",
             "data": {
               "offline_after": "Räknas som frånkopplad efter",
+              "battery_type": "Batterityp",
               "battery_warn": "Batteri lågt under",
               "battery_critical": "Batteri kritiskt under",
               "radio_weak": "Radiosignal svag under",
@@ -88,17 +106,48 @@
             },
             "data_description": {
               "offline_after": "En Pulse som inte har levererat något paket på så här länge visas som frånkopplad. Samma inställning som nummerentiteten på varje Pulse.",
+              "battery_type": "Typen av celler i Pulse. Laddningen uppskattas från spänningen; när en typ är vald används dess egen kurva. En inställning för alla Pulse på den här Bridgen.",
               "battery_warn": "Status-sensorn visar Batteri lågt medan en batteridriven Pulse ligger under detta. Samma inställning som nummerentiteten på varje Pulse.",
               "battery_critical": "Status-sensorn visar Batteri kritiskt medan en batteridriven Pulse ligger under detta. Samma inställning som nummerentiteten på varje Pulse.",
               "radio_weak": "Under detta visar Status-sensorn Radiosignal svag och kortet visar radiolänken till en Pulse i varningsfärgen. 868 MHz-länken når mycket längre än Wi-Fi vid samma värde. Samma inställning som nummerentiteten på varje Pulse.",
               "radio_critical": "Under detta visar Status-sensorn Radiosignal kritisk och kortet visar radiolänken till en Pulse i problemfärgen. Samma inställning som nummerentiteten på varje Pulse."
             }
+          },
+          "meter": {
+            "name": "Mätare",
+            "description": "Mätarens egna värden, som Bridgen skickar med några sekunders mellanrum. Av som standard.",
+            "data": {
+              "live": "Läs mätarvärden",
+              "live_interval": "Skriv mätarvärden högst var"
+            },
+            "data_description": {
+              "live": "Påslaget blir mätarens effekt, mätarställningar, spänning och ström entiteter. Att slå av det raderar dessa entiteter och deras historik, efter en bekräftelse.",
+              "live_interval": "Varje entitet skriver ett nytt värde högst så här ofta. 0 skriver varje avläsning, ungefär var tredje sekund."
+            }
           }
+        }
+      },
+      "live_off": {
+        "title": "Slå av mätarvärdena",
+        "description": "Detta raderar de {count} mätarentiteterna på den här Bridgen, med hela deras historik och långtidsstatistik. Det kan inte ångras. Stäng dialogen för att behålla allt som det är.",
+        "data": {
+          "confirm": "Radera entiteterna och deras historik"
         }
       }
     },
     "error": {
-      "threshold_order": "Ett tröskelvärde för svagt eller lågt måste ligga över det kritiska."
+      "threshold_order": "En gräns för svagt eller lågt måste ligga över den kritiska.",
+      "confirm_required": "Bocka i rutan för att radera, eller stäng dialogen för att behålla mätarvärdena."
+    }
+  },
+  "selector": {
+    "battery_type": {
+      "options": {
+        "unset": "Inte angiven (rät linje, 2,5 till 3,5 V)",
+        "lithium": "Litium (AA)",
+        "alkaline": "Alkaliska (AA)",
+        "nimh": "NiMH, laddningsbara (AA)"
+      }
     }
   },
   "entity": {
@@ -130,10 +179,11 @@
           "auth_failed": "Inloggningsuppgifter avvisade",
           "cloud_offline": "Ingen anslutning till Tibber",
           "pulse_disconnected": "Pulse inte ansluten",
-          "no_meter_data": "Ingen data från mätaren",
+          "no_meter_data": "Inga data från mätaren",
           "battery_critical": "Batteri kritiskt",
           "wifi_critical": "Wi-Fi kritiskt",
           "radio_critical": "Radiosignal kritisk",
+          "live_channel_down": "Livekanalen är bruten",
           "battery_low": "Batteri lågt",
           "wifi_weak": "Wi-Fi svagt",
           "radio_weak": "Radiosignal svag",
@@ -161,10 +211,35 @@
       "battery": { "name": "Batteri" },
       "battery_voltage": { "name": "Batterispänning" },
       "temperature": { "name": "Temperatur" },
-      "signal": { "name": "Radiosignal" }
+      "signal": { "name": "Radiosignal" },
+      "power_l1": { "name": "Effekt L1" },
+      "power_l2": { "name": "Effekt L2" },
+      "power_l3": { "name": "Effekt L3" },
+      "last_meter_consumption": { "name": "Senaste mätaravläsning för förbrukning" },
+      "last_meter_consumption_t1": { "name": "Senaste mätaravläsning för förbrukning, tariff 1" },
+      "last_meter_consumption_t2": { "name": "Senaste mätaravläsning för förbrukning, tariff 2" },
+      "last_meter_consumption_t3": { "name": "Senaste mätaravläsning för förbrukning, tariff 3" },
+      "last_meter_consumption_t4": { "name": "Senaste mätaravläsning för förbrukning, tariff 4" },
+      "last_meter_production": { "name": "Senaste mätaravläsning för produktion" },
+      "last_meter_production_t1": { "name": "Senaste mätaravläsning för produktion, tariff 1" },
+      "last_meter_production_t2": { "name": "Senaste mätaravläsning för produktion, tariff 2" },
+      "last_meter_production_t3": { "name": "Senaste mätaravläsning för produktion, tariff 3" },
+      "last_meter_production_t4": { "name": "Senaste mätaravläsning för produktion, tariff 4" },
+      "voltage_phase1": { "name": "Spänning i fas 1" },
+      "voltage_phase2": { "name": "Spänning i fas 2" },
+      "voltage_phase3": { "name": "Spänning i fas 3" },
+      "current_l1": { "name": "Ström i fas 1" },
+      "current_l2": { "name": "Ström i fas 2" },
+      "current_l3": { "name": "Ström i fas 3" },
+      "frequency": { "name": "Frekvens" },
+      "phase_angle_voltage_l2": { "name": "Fasvinkel spänning L2 mot L1" },
+      "phase_angle_voltage_l3": { "name": "Fasvinkel spänning L3 mot L1" },
+      "phase_angle_current_l1": { "name": "Fasvinkel ström mot spänning L1" },
+      "phase_angle_current_l2": { "name": "Fasvinkel ström mot spänning L2" },
+      "phase_angle_current_l3": { "name": "Fasvinkel ström mot spänning L3" }
     }
   },
   "exceptions": {
-    "threshold_order": { "message": "Ett tröskelvärde för svagt eller lågt måste ligga över det kritiska." }
+    "threshold_order": { "message": "En gräns för svagt eller lågt måste ligga över den kritiska." }
   }
 }
